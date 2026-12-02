@@ -2,4 +2,71 @@
 # Nothing here is applied automatically. Create each in Snyk (Group settings > Snyk Code >
 # Rule Extensions, or POST /groups/{group_id}/sast/rule_extensions) as a draft, run an
 # impact test, then publish and assign. Published extensions cannot change their signature.
-sanitizers: []
+sanitizers:
+- id: san-42f7889fd2
+  rule_id: snyk:javascript/Sqli
+  evidence: false positives
+  status: proposed
+  fully_qualified_name: lib/encoding.sqlIntegerLiteral
+  function_name: sqlIntegerLiteral
+  defined_in: lib/encoding.js
+  type: flows_through_sanitizer
+  rule_keys:
+  - Sqli
+  language: javascript
+  clears:
+  - fp1:caf172075375a548586e0650
+  clears_locations:
+  - routes/directory.js:14
+  reasoning: The finding at routes/directory.js:14 is an SQL injection flow whose input passes through
+    encoding.sqlIntegerLiteral at line 13. That function is defined in lib/encoding.js. It converts the
+    value to a string and throws unless the string is 1-15 characters that are all ASCII digits (codes
+    48-57). Otherwise it returns the input unchanged. The returned value can therefore only be a short
+    digit string, with no quotes, whitespace, comments or other SQL metacharacters. Arrays and objects
+    are stringified first and are rejected unless the result is purely digits. In a numeric context, which
+    is how it is used (`WHERE id = `), this is a strict allowlist and fully neutralises SQL injection.
+    The function returns the safe data, so it is a flows_through_sanitizer. It is a named first-party
+    function, not inline logic. The other helpers, sqlIdentifier and toHtmlEntities, are not on this flow.
+  judge_rationale: 'sqlIntegerLiteral is a strict allowlist. It converts the input to a primitive string
+    with String(value), rejects anything empty or longer than 15 characters, and throws on any character
+    outside ASCII 48-57. It returns only that validated string. Every input path ends either in a thrown
+    exception (non-digits, empty, too long, and Symbol via TypeError) or in a pure digit string. Because
+    the function throws rather than returning a flag, callers cannot use its return value while ignoring
+    the check. A digit-only string cannot carry quotes, comments, whitespace, operators or keywords. It
+    is therefore inert in every SQL context it could be placed in: numeric comparison, quoted literal,
+    LIMIT/OFFSET, or IN lists. flows_through_sanitizer fits, since the caller uses the returned value.
+    The rule key is limited to Sqli, which matches what the function neutralises. The sibling helpers,
+    the HTML encoder and the identifier allowlist, are not included. The fully qualified name is scoped
+    to lib/encoding, so the Group-wide effect is limited to this specific validator.'
+- id: san-6274092625
+  rule_id: snyk:javascript/XSS
+  evidence: false positives
+  status: proposed
+  fully_qualified_name: encoding.toHtmlEntities
+  function_name: toHtmlEntities
+  defined_in: lib/encoding.js
+  type: flows_through_sanitizer
+  rule_keys:
+  - XSS
+  language: javascript
+  clears:
+  - fp1:01f608deda1734c299ee9644
+  clears_locations:
+  - routes/directory.js:34
+  reasoning: toHtmlEntities in lib/encoding.js is a named first-party helper that returns the safe value.
+    It coerces the input to a string (so arrays and objects are stringified, then escaped). It then replaces
+    &, <, >, double quote, single quote, slash, backtick and = with entities. The output at routes/directory.js:34
+    lands in HTML element text content, where this encoding is correct. This neutralises XSS for finding
+    [0], and the return value is the safe data, so it is a flows-through sanitizer. escapeHtml in xss-example-fixed.js:5
+    is also adequate for text context, but it is a separate function in a different file. I can register
+    only one function, so I chose the shared helper, and finding [1] is not cleared by it.
+  judge_rationale: 'The function handles every call shape. Null and undefined become empty strings, and
+    every other value goes through String(). Each character is then checked against an own-property lookup
+    table, so there is no prototype pollution path and no partial regex. All HTML-significant characters
+    are replaced: &, <, >, both quotes, backtick, slash and =. That is sufficient for HTML text nodes
+    and quoted attributes, and closes common unquoted-attribute vectors because = is encoded. It is also
+    stronger than widely accepted escapers such as lodash escape. The encoded string is returned rather
+    than validated and discarded, so flows_through_sanitizer is the correct type. Only the XSS rule key
+    is selected, which matches the evidence. The finding''s sink is element text content, where this encoding
+    is correct. The residual risk is context misuse (URL or script contexts), which applies to any HTML
+    escaper. On balance it is acceptable for an XSS sanitizer.'
