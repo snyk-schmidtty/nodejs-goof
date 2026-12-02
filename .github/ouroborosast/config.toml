@@ -1,0 +1,15 @@
+# OuroborosAST profile for nodejs-goof. Read by the action through its `config` input.
+# Models, iterations and spend come from the workflow inputs; thresholds are OPA policy
+# shipped with the action (policy/data.json).
+
+effort = "high"
+judge_effort = "high"
+concurrency = 4
+
+# .github holds this folder's rule test fixtures, which are deliberately vulnerable.
+exclude = ["ouroborosast-results", "node_modules", ".git", ".github", "dist", "build", "vendor", "*.min.js", "public/js", "exploits"]
+
+[baseline]
+repo = "https://github.com/opengrep/opengrep-rules.git"
+ref = "f1d2b562b414783763fd02a6ed2736eaed622efa"
+paths = ["javascript"]

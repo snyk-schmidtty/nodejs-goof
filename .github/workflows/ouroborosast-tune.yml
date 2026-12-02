@@ -1,0 +1,86 @@
+name: OuroborosAST tune
+
+# The LLM loop: triage findings, narrow noisy rules, author rules for missed issues and
+# propose ledger entries and sanitizers, each gated by an independent judge and OPA.
+# Changes arrive as a PR for review. Never runs on pull_request: the job holds the
+# Anthropic key and a write token.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Worker model
+        default: claude-sonnet-5-5
+      judge-model:
+        description: Judge model
+        default: claude-opus-5-5
+      max-iterations:
+        description: Maximum iterations (N)
+        default: "3"
+      max-cost-usd:
+        description: Spend cap (USD, estimated)
+        default: "25"
+  # Enable once ANTHROPIC_API_KEY is set on the llm environment:
+  # schedule:
+  #   - cron: "17 6 * * 1" # weekly, Monday 06:17 UTC
+
+permissions: {}
+
+concurrency:
+  group: ouroborosast-tune
+  cancel-in-progress: false
+
+jobs:
+  tune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: llm # add required reviewers here to approve each spend
+    permissions:
+      contents: write # push the rule-update branch
+      pull-requests: write # open the PR
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run OuroborosAST
+        id: harness
+        uses: 797-Enterprises/ouroborosast@868ab5cc58d9c4c5c031435987ccbe7180a5704c # main
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          mode: tune
+          target: .
+          config: .github/ouroborosast/config.toml
+          rules-dir: .github/ouroborosast/rules
+          scanners: snyk-code snyk-sca
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          model: ${{ inputs.model || 'claude-sonnet-5-5' }}
+          judge-model: ${{ inputs.judge-model || 'claude-opus-5-5' }}
+          max-iterations: ${{ inputs.max-iterations || '3' }}
+          max-cost-usd: ${{ inputs.max-cost-usd || '25' }}
+
+      - name: Upload run artifacts
+        if: always() && steps.harness.outputs.out-dir != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ouroborosast-tune
+          path: |
+            ${{ steps.harness.outputs.out-dir }}/
+            !${{ steps.harness.outputs.out-dir }}/**/effective/
+          retention-days: 30
+
+      - name: Propose rule updates
+        if: steps.harness.outputs.report != ''
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          branch: ouroborosast/rule-updates
+          delete-branch: true
+          add-paths: |
+            .github/ouroborosast/rules/overrides/**
+            .github/ouroborosast/rules/custom/**
+            .github/ouroborosast/rules/suppressions.yaml
+            .github/ouroborosast/rules/snyk-sanitizers.yaml
+          commit-message: "rules: OuroborosAST-tuned updates"
+          title: "rules: OuroborosAST-tuned OpenGrep updates"
+          body-path: ${{ steps.harness.outputs.out-dir }}/report.md
+          labels: ouroborosast, rules

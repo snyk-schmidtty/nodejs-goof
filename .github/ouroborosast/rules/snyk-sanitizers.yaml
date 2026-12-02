@@ -1,0 +1,5 @@
+# Proposed Snyk Code custom sanitizers (Rule Extensions), managed by ouroborosast.
+# Nothing here is applied automatically. Create each in Snyk (Group settings > Snyk Code >
+# Rule Extensions, or POST /groups/{group_id}/sast/rule_extensions) as a draft, run an
+# impact test, then publish and assign. Published extensions cannot change their signature.
+sanitizers: []
