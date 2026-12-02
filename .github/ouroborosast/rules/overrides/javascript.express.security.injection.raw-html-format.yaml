@@ -81,7 +81,7 @@ rules:
       - pattern: $OBJ.$F(...)
     - metavariable-regex:
         metavariable: $F
-        regex: (?i)^(escape_?html|html_?escape|encode_?html|html_?encode)$
+        regex: (?i)^(escape_?html|html_?escape|encode_?html|html_?encode|(to_?|encode_?|escape_?)?html_?entities)$
   pattern-sinks:
   - requires: (EXPRESS and not CLEAN) or (EXPRESSTS and not CLEAN)
     patterns:
