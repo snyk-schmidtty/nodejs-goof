@@ -1,0 +1,64 @@
+rules:
+- id: ouroborosast.prototype-pollution-lodash-deep-merge-user-input
+  mode: taint
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: 'User-controlled request data is deep-merged into an object with a lodash merge-style function.
+    A JSON payload containing a `__proto__` or `constructor.prototype` key can pollute Object.prototype
+    in vulnerable lodash versions (before 4.17.12 for merge/defaultsDeep, before 4.17.20 for some other
+    functions). This can lead to privilege escalation, denial of service or remote code execution. Fix:
+    upgrade lodash to the latest version, copy only an explicit allow-list of validated fields from the
+    request instead of merging the whole object, strip `__proto__`, `constructor` and `prototype` keys,
+    or merge into an object created with Object.create(null).'
+  metadata:
+    cwe:
+    - 'CWE-1321: Improperly Controlled Modification of Object Prototype Attributes (''Prototype Pollution'')'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: MEDIUM
+    impact: HIGH
+    technology:
+    - javascript
+    - nodejs
+    - express
+    - lodash
+    references:
+    - https://owasp.org/www-community/vulnerabilities/Prototype_Pollution
+    - https://nvd.nist.gov/vuln/detail/CVE-2019-10744
+    - https://snyk.io/blog/after-three-years-of-silence-prototype-pollution-in-lodash/
+  pattern-sources:
+  - pattern-either:
+    - pattern: req.body
+    - pattern: req.query
+    - pattern: req.params
+    - pattern: request.body
+    - pattern: request.query
+    - pattern: request.params
+    - pattern: ctx.request.body
+  pattern-sanitizers:
+  - pattern-either:
+    - pattern: String(...)
+    - pattern: Number(...)
+    - pattern: parseInt(...)
+    - pattern: parseFloat(...)
+    - pattern: Boolean(...)
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: $L.merge($T, ..., $X, ...)
+      - pattern: $L.mergeWith($T, ..., $X, ...)
+      - pattern: $L.defaultsDeep($T, ..., $X, ...)
+    - metavariable-regex:
+        metavariable: $L
+        regex: ^(_|lodash|lodash\.default)$
+    - focus-metavariable: $X
+  - patterns:
+    - pattern-either:
+      - pattern: merge($T, ..., $X, ...)
+      - pattern: mergeWith($T, ..., $X, ...)
+      - pattern: defaultsDeep($T, ..., $X, ...)
+    - focus-metavariable: $X

@@ -13,3 +13,7 @@ npm-debug.log
 .dccache
 
 snyk-win.exe
+
+# OuroborosAST
+.github/ouroborosast/rules/baseline/
+ouroborosast-results/

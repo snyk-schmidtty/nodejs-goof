@@ -1,0 +1,74 @@
+name: OuroborosAST gate
+
+# Deterministic and model-free: the tuned and custom OpenGrep rules in .github/ouroborosast,
+# plus Snyk Code and Snyk Open Source when SNYK_TOKEN is available, with the approved
+# suppression ledger applied and OPA deciding pass or fail.
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ouroborosast-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write # upload the OpenGrep SARIF to code scanning
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run OuroborosAST gate
+        id: gate
+        # goof is vulnerable on purpose, so the gate always fails. Report instead of blocking;
+        # delete this line to make the gate a required check.
+        continue-on-error: true
+        uses: 797-Enterprises/ouroborosast@868ab5cc58d9c4c5c031435987ccbe7180a5704c # main
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          mode: gate
+          target: .
+          config: .github/ouroborosast/config.toml
+          rules-dir: .github/ouroborosast/rules
+          # Fork PRs get no secrets: fall back to OpenGrep only rather than failing on auth.
+          scanners: ${{ secrets.SNYK_TOKEN != '' && 'snyk-code snyk-sca' || '' }}
+
+      # Snyk Code and Snyk Open Source already reach code scanning through the Snyk
+      # workflows; only the OpenGrep results are new, so only they are uploaded.
+      - name: Upload OpenGrep SARIF to code scanning
+        if: >-
+          always() && steps.gate.outputs.sarif != '' &&
+          (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: ${{ steps.gate.outputs.sarif }}
+          category: ouroborosast-opengrep
+
+      - name: Upload gate results
+        if: always() && steps.gate.outputs.out-dir != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ouroborosast-gate
+          path: ${{ steps.gate.outputs.out-dir }}/gate/
+          retention-days: 14
+
+      - name: Summarise
+        if: always()
+        env:
+          VERDICT: ${{ steps.gate.outputs.gate || 'error' }}
+        run: |
+          {
+            echo "### OuroborosAST gate: ${VERDICT}"
+            echo
+            echo "Report-only in this repository (continue-on-error). Decisions and SARIF are in the"
+            echo "\`ouroborosast-gate\` artifact; OpenGrep alerts are under code scanning, category \`ouroborosast-opengrep\`."
+          } >> "${GITHUB_STEP_SUMMARY}"

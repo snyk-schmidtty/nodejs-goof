@@ -1,0 +1,58 @@
+rules:
+- id: ouroborosast.sensitive-info-logged-to-console
+  mode: taint
+  languages:
+  - javascript
+  - typescript
+  severity: WARNING
+  message: Sensitive data (whole application/service environment, service URLs or credentials, database
+    connection strings, passwords, secrets or API keys) is written to logs. Log files are widely readable
+    and long-lived, so credentials end up exposed. Do not log these values. Log only specific non-sensitive
+    fields (such as host or port), or redact credentials (strip the user:password@ part) before logging.
+  metadata:
+    cwe:
+    - 'CWE-532: Insertion of Sensitive Information into Log File'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: MEDIUM
+    impact: MEDIUM
+    technology:
+    - nodejs
+    - cfenv
+    - express
+    references:
+    - https://cwe.mitre.org/data/definitions/532.html
+    - https://owasp.org/Top10/A09_2021-Security_Logging_and_Monitoring_Failures/
+    - https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+  pattern-sources:
+  - pattern: JSON.stringify($X.getAppEnv(...), ...)
+  - pattern: JSON.stringify(process.env, ...)
+  - pattern: $APP.getServiceURL(...)
+  - pattern: $APP.getServiceCreds(...)
+  - patterns:
+    - pattern: process.env.$VAR
+    - metavariable-regex:
+        metavariable: $VAR
+        regex: ^((MONGO\w*|MONGODB|MONGOLAB|DATABASE|DB|REDIS\w*|POSTGRES\w*|MYSQL\w*|AMQP|CLOUDAMQP)_(URI|URL)|DATABASE_URL|(\w+_)?(PASSWORD|PASSWD|SECRET|SECRET_KEY|API_KEY|PRIVATE_KEY|ACCESS_KEY|AUTH_TOKEN|ACCESS_TOKEN))$
+  pattern-sanitizers:
+  - patterns:
+    - pattern: $X.replace($RE, ...)
+    - metavariable-regex:
+        metavariable: $RE
+        regex: .*@.*
+  pattern-sinks:
+  - patterns:
+    - pattern: console.$M(...)
+    - metavariable-regex:
+        metavariable: $M
+        regex: ^(log|info|warn|error|debug|trace)$
+  - patterns:
+    - pattern: $LOGGER.$M(...)
+    - metavariable-regex:
+        metavariable: $LOGGER
+        regex: ^(logger|log|winston|bunyan|pino)$
+    - metavariable-regex:
+        metavariable: $M
+        regex: ^(log|info|warn|error|debug|trace|verbose|silly)$
