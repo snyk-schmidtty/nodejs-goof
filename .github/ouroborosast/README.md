@@ -23,3 +23,19 @@ Workflows:
 
 Licensing: files in `rules/overrides/` are modified upstream `opengrep-rules` and stay
 under LGPL-2.1 with the Commons Clause.
+
+## Sanitizer examples
+
+`lib/encoding.js` and `routes/directory.js` are deliberate **false positives**. Each sink
+takes request input through a project-specific helper that does neutralise it, but neither
+the upstream OpenGrep rules nor Snyk Code know the helper:
+
+| Route | Sink | Helper | Why it's safe |
+|---|---|---|---|
+| `GET /directory/user` | SQL string concatenation | `sqlIntegerLiteral` | Throws unless the value is 1–15 ASCII digits |
+| `GET /directory/users` | `ORDER BY` concatenation | `sqlIdentifier` | Returns only a member of a fixed allow-list |
+| `GET /directory/greeting` | `res.send` of HTML | `toHtmlEntities` | Entity-encodes `& < > " ' / \` =` |
+
+A tune run should triage them as false positives with the helper as the sanitization
+evidence, then propose `pattern-sanitizers` for the OpenGrep rules and Snyk Code Rule
+Extensions for the exported helpers (proposals only, `rules/snyk-sanitizers.yaml`).
