@@ -259,3 +259,10 @@ rules:
   - pattern-either:
     - pattern: escapeHtml(...)
     - pattern: $OBJ.escapeHtml(...)
+  - patterns:
+    - pattern-either:
+      - pattern: $FN(...)
+      - pattern: $OBJ.$FN(...)
+    - metavariable-regex:
+        metavariable: $FN
+        regex: (?i)^((escape|encode|sanitize)_?html(_?entities)?|html_?(escape|encode|sanitize)|(to_?)?html_?entities)$

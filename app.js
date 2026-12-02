@@ -29,6 +29,7 @@ var csurf = require('csurf');
 var app = express();
 var routes = require('./routes');
 var routesUsers = require('./routes/users.js')
+var routesDirectory = require('./routes/directory.js')
 
 // all environments
 app.set('port', process.env.PORT || 3001);
@@ -69,6 +70,7 @@ app.get('/chat', routes.chat.get);
 app.put('/chat', routes.chat.add);
 app.delete('/chat', routes.chat.delete);
 app.use('/users', routesUsers)
+app.use('/directory', routesDirectory)
 
 // Static
 app.use(st({ path: './public', url: '/public' }));

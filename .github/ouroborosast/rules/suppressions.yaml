@@ -1,0 +1,155 @@
+# Suppression ledger, managed by ouroborosast. Review changes like any rule change.
+# Only `status: active` entries suppress. Approve proposed ones with
+#   ouroborosast suppressions approve <id> --by <name>
+suppressions:
+- id: sup-64edad3aa2
+  rule_id: javascript.express.security.audit.express-check-csurf-middleware-usage
+  fingerprint: fp1:517daf53a595fb86492cb0d9
+  path: xss-example-fixed.js
+  line: 2
+  snippet: const app = express();
+  status: proposed
+  justification: The app defines only a single GET route that changes no state, and no cookies or sessions
+    are used. There is nothing for CSRF to abuse, so the missing csurf middleware is not exploitable here.
+  fp_reason: pattern_too_broad
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-02'
+  expires_at: '2027-03-02'
+  evidence: run 2026-12-02T21:34:05+00:00, triage claude-sonnet-5-5
+- id: sup-093677cc93
+  rule_id: javascript.express.security.audit.express-check-csurf-middleware-usage
+  fingerprint: fp1:f2b26701da0479dfbef0eb5f
+  path: xss-example.js
+  line: 2
+  snippet: const app = express();
+  status: proposed
+  justification: The app only defines a single GET route that returns a response and has no state-changing
+    endpoints, cookies, or sessions. There is nothing for CSRF to protect, so the missing CSRF middleware
+    is not exploitable here.
+  fp_reason: pattern_too_broad
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-02'
+  expires_at: '2027-03-02'
+  evidence: run 2026-12-02T21:34:05+00:00, triage claude-sonnet-5-5
+- id: sup-01fe9a8a73
+  rule_id: javascript.express.security.audit.express-cookie-session-no-domain
+  fingerprint: fp1:6d98ef36bb5de6be101b0167
+  path: app.js
+  line: 44
+  snippet: 'app.use(session({ secret: ''keyboard cat'', name: ''connect.sid'', cookie: { path: ''/'' }
+    }))'
+  status: proposed
+  justification: 'The missing `domain` attribute on express-session is the safe default: the cookie becomes
+    host-only, which is more restrictive than setting a domain. This is not a weakness, so the rule is
+    too broad.'
+  fp_reason: pattern_too_broad
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-02'
+  expires_at: '2027-03-02'
+  evidence: run 2026-12-02T21:34:05+00:00, triage claude-sonnet-5-5
+- id: sup-db3b8e058f
+  rule_id: javascript.express.security.audit.express-cookie-session-no-httponly
+  fingerprint: fp1:438619aa72f38c8fe0fa75ad
+  path: app.js
+  line: 44
+  snippet: 'app.use(session({ secret: ''keyboard cat'', name: ''connect.sid'', cookie: { path: ''/'' }
+    }))'
+  status: proposed
+  justification: express-session sets httpOnly to true by default, and the config only overrides `path`.
+    The cookie is therefore already HttpOnly, and the rule fires only because the flag is not stated explicitly.
+  fp_reason: safe_api_usage
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-02'
+  expires_at: '2027-03-02'
+  evidence: run 2026-12-02T21:34:05+00:00, triage claude-sonnet-5-5
+- id: sup-93132aecc6
+  rule_id: javascript.express.security.audit.xss.ejs.template-explicit-unescape
+  fingerprint: fp1:9d10d54d53d54a0d1a5052a1
+  path: views/layout.ejs
+  line: 12
+  snippet: <%- body %>
+  status: proposed
+  justification: '`<%- body %>` in a layout template (express-ejs-layouts style) is the standard way to
+    inject the already-rendered child view HTML. The child view is rendered by EJS with its own escaping,
+    so the layout itself adds no unescaped user data. Any XSS would come from unescaped output in the
+    child views, not from this line.'
+  fp_reason: pattern_too_broad
+  confidence: 0.88
+  approved_by: null
+  created_at: '2026-12-02'
+  expires_at: '2027-03-02'
+  evidence: run 2026-12-02T21:34:05+00:00, triage claude-sonnet-5-5
+- id: sup-5f43ff4b18
+  rule_id: javascript.express.security.audit.xss.mustache.template-explicit-unescape
+  fingerprint: fp1:76ad353181c49ef5c75f4830
+  path: views/layout.hbs
+  line: 12
+  snippet: '{{{body}}}'
+  status: proposed
+  justification: '`{{{body}}}` in a layout template is the standard way to inject the already-rendered
+    child view into the layout. Escaping it would break the page. The `body` value is the output of the
+    view engine rendering the child template, not raw user input, so any XSS risk lies in how the child
+    views escape their own data. Nothing in this file shows attacker data reaching the placeholder unescaped.'
+  fp_reason: pattern_too_broad
+  confidence: 0.88
+  approved_by: null
+  created_at: '2026-12-02'
+  expires_at: '2027-03-02'
+  evidence: run 2026-12-02T21:34:05+00:00, triage claude-sonnet-5-5
+- id: sup-9a4d6b5bdf
+  rule_id: javascript.express.security.injection.tainted-sql-string
+  fingerprint: fp1:2f10dd752162b9a5c7cf4375
+  path: routes/directory.js
+  line: 25
+  snippet: var rows = await typeorm.getConnection('mysql').query('SELECT id, name, role FROM users ORDER
+    BY ' + column);
+  status: proposed
+  justification: The `sort` query parameter is passed through `sqlIdentifier`, which returns only an element
+    of the hardcoded SORTABLE allowlist (using strict equality) or the constant fallback 'id'. The value
+    concatenated into the ORDER BY clause is therefore never attacker-controlled text, so SQL injection
+    is not possible.
+  fp_reason: sanitized_or_encoded
+  confidence: 0.96
+  approved_by: null
+  created_at: '2026-12-02'
+  expires_at: '2027-03-02'
+  evidence: run 2026-12-02T21:34:05+00:00, triage claude-sonnet-5-5
+- id: sup-98411be4c7
+  rule_id: javascript.lang.security.html-in-template-string
+  fingerprint: fp1:4d5940dd8466c1642f527b6f
+  path: xss-example-fixed.js
+  line: 18
+  snippet: res.send(`<h1>Hello, ${safeName}!</h1>`);
+  status: active
+  justification: The interpolated value is `safeName`, which comes from `escapeHtml`. That helper escapes
+    &, <, >, " and ' before the value is placed in HTML element text content, which is the correct encoding
+    for this context. If `name` is an array or object (for example `?name=a&name=b`), `.replace` throws
+    a TypeError, which gives a 500 error rather than XSS.
+  fp_reason: sanitized_or_encoded
+  confidence: 0.93
+  approved_by: policy:auto
+  created_at: '2026-12-02'
+  expires_at: '2027-03-02'
+  evidence: run 2026-12-02T21:34:05+00:00, triage claude-sonnet-5-5
+- id: sup-08b81dc0f8
+  rule_id: snyk:javascript/XSS
+  fingerprint: fp1:732588a1c282d24291a689d3
+  path: xss-example-fixed.js
+  line: 18
+  snippet: res.send(`<h1>Hello, ${safeName}!</h1>`);
+  status: proposed
+  justification: The query parameter `name` is passed through `escapeHtml`, which escapes &, <, >, " and
+    ' before interpolation into HTML text content (inside an <h1>). This is context-correct encoding for
+    an element-body sink, so the scanner did not recognise the custom helper as a sanitizer. A residual
+    edge case is that `req.query.name` could be an array or object (e.g. ?name[]=x), in which case `.replace`
+    would throw a TypeError. That is a robustness issue (a 500 error), not XSS.
+  fp_reason: sanitized_or_encoded
+  confidence: 0.9
+  approved_by: null
+  created_at: '2026-12-02'
+  expires_at: '2027-03-02'
+  evidence: run 2026-12-02T21:34:05+00:00, triage claude-sonnet-5-5
