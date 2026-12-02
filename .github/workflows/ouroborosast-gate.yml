@@ -31,7 +31,7 @@ jobs:
         # goof is vulnerable on purpose, so the gate always fails. Report instead of blocking;
         # delete this line to make the gate a required check.
         continue-on-error: true
-        uses: 797-Enterprises/ouroborosast@868ab5cc58d9c4c5c031435987ccbe7180a5704c # main
+        uses: 797-Enterprises/ouroborosast@14c6cdce6d2ef66c83cd0311f6aef80e42960244 # main
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
