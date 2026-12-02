@@ -44,7 +44,7 @@ jobs:
 
       - name: Run OuroborosAST
         id: harness
-        uses: 797-Enterprises/ouroborosast@faab8af6d4af228080c4b9f8e01718b894e887e3 # main
+        uses: 797-Enterprises/ouroborosast@de3d7d2eb0e425b56f4233fbc8922de271ff587e # main
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
