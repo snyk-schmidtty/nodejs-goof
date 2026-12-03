@@ -19,6 +19,10 @@ on:
       max-cost-usd:
         description: Spend cap (USD, estimated)
         default: "25"
+      replace-open-pr:
+        description: Discard an open rule-update PR instead of refusing to run
+        type: boolean
+        default: false
   # Enable once ANTHROPIC_API_KEY is set on the llm environment:
   # schedule:
   #   - cron: "17 6 * * 1" # weekly, Monday 06:17 UTC
@@ -41,6 +45,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Refuse to overwrite an open rule-update PR
+        # create-pull-request resets the branch on every run, so tuning again before the last
+        # run's PR is merged would silently replace its changes. Checked before any API spend.
+        if: ${{ !inputs.replace-open-pr }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ouroborosast/rule-updates
+        run: |
+          pr="$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:${BRANCH}" --jq '.[0].html_url // empty')"
+          if [[ -n "${pr}" ]]; then
+            echo "::error title=Unmerged rule-update PR::${pr} is still open. Merge or close it before tuning again, or rerun with replace-open-pr to discard its changes."
+            exit 1
+          fi
 
       - name: Run OuroborosAST
         id: harness
