@@ -1,0 +1,19 @@
+# Proposed Snyk Code ignores, managed by ouroborosast. Nothing here is applied automatically.
+# Review each, then ignore it in Snyk (the finding > Ignore > Not vulnerable), or create a
+# Consistent Ignore through the Policies API: POST /rest/orgs/{org_id}/policies with
+# action_type: ignore, action.data {ignore_type, reason} and one condition
+# {field: snyk/asset/finding/v1, operator: includes, value: <finding_id>}.
+# Entries drop out once the finding shows as ignored in Snyk.
+ignores:
+- finding_id: 358a0896-7f43-4172-a794-a4c127ac44a6
+  rule_id: javascript/XSS
+  path: xss-example-fixed.js
+  line: 18
+  ignore_type: not-vulnerable
+  reason: The name query parameter goes through escapeHtml, which escapes &, <, >, " and ' before it is
+    interpolated into HTML text content. That is context-correct encoding for the <h1> body. If name is
+    an array or object, .replace throws instead of producing output, so no unescaped value reaches res.send.
+  fp_reason: sanitized_or_encoded
+  confidence: 0.88
+  proposed_at: '2026-12-03'
+  evidence: run 2026-12-03T23:02:20+00:00, triage claude-sonnet-5-5
