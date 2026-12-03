@@ -34,7 +34,7 @@ jobs:
         # goof is vulnerable on purpose, so the gate always fails. Report instead of blocking;
         # delete this line to make the gate a required check.
         continue-on-error: true
-        uses: 797-Enterprises/ouroborosast@768ca51e21d8d85808a2d6c9f1518bd07218d5da # main
+        uses: 797-Enterprises/ouroborosast@519601efce3dac44ad811d6ef7b75c34d44adb64 # main
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
@@ -62,7 +62,7 @@ jobs:
         if: >-
           always() && steps.gate.outputs.sarif != '' &&
           (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        uses: 797-Enterprises/ouroborosast@768ca51e21d8d85808a2d6c9f1518bd07218d5da # main
+        uses: 797-Enterprises/ouroborosast@519601efce3dac44ad811d6ef7b75c34d44adb64 # main
         with:
           mode: dismiss-alerts
           target: .
