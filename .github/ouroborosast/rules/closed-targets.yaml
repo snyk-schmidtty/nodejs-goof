@@ -42,3 +42,11 @@ closed:
     A name-based sanitizer would trus'
   closed_at: '2026-12-03'
   expires_at: '2027-02-01'
+- target: tune:javascript.lang.security.html-in-template-string
+  digest: 98411be4c75e5594
+  reason: 'proposer: not tunable - The only false positive is a template literal that interpolates a value
+    returned by a locally defined escapeHtml(). To suppress it, the rule would have to treat that call
+    as a sanitizer, and earlier proposals showed every available way of doing so is rejected. (1) A name-based
+    check trusts the funct'
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'

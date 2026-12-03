@@ -1,0 +1,73 @@
+rules:
+- id: ouroborosast.lodash-deep-merge-prototype-pollution
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: 'User-controlled request data is passed to a recursive lodash merge function (merge, mergeWith,
+    defaultsDeep). A payload with `__proto__` or `constructor.prototype` keys can pollute Object.prototype
+    in vulnerable lodash versions, which can lead to privilege escalation (for example forged `isAdmin`
+    or `canDelete` flags), denial of service or RCE. Upgrade lodash to 4.17.21 or later and do not deep-merge
+    raw request data. Validate the input against a strict schema that restricts value types, or copy known
+    keys one by one as primitive values, and reject `__proto__`, `constructor` and `prototype` keys.
+
+    '
+  mode: taint
+  pattern-sources:
+  - pattern: 'req.body
+
+      '
+  - pattern: 'req.query
+
+      '
+  - pattern: 'req.params
+
+      '
+  - pattern: 'request.body
+
+      '
+  - pattern: 'request.query
+
+      '
+  - pattern: 'request.params
+
+      '
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: '_.merge($T, ..., $SRC, ...)
+
+          '
+      - pattern: '_.mergeWith($T, ..., $SRC, ...)
+
+          '
+      - pattern: '_.defaultsDeep($T, ..., $SRC, ...)
+
+          '
+      - pattern: 'lodash.merge($T, ..., $SRC, ...)
+
+          '
+      - pattern: 'lodash.mergeWith($T, ..., $SRC, ...)
+
+          '
+      - pattern: 'lodash.defaultsDeep($T, ..., $SRC, ...)
+
+          '
+    - focus-metavariable: $SRC
+  metadata:
+    cwe:
+    - 'CWE-1321: Improperly Controlled Modification of Object Prototype Attributes (''Prototype Pollution'')'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: MEDIUM
+    impact: HIGH
+    technology:
+    - express
+    - lodash
+    - javascript
+    references:
+    - https://owasp.org/www-community/vulnerabilities/Prototype_Pollution
+    - https://nvd.nist.gov/vuln/detail/CVE-2019-10744
+    - https://cheatsheetseries.owasp.org/cheatsheets/Prototype_Pollution_Prevention_Cheat_Sheet.html
