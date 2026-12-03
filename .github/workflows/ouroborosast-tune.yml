@@ -104,11 +104,9 @@ jobs:
         with:
           branch: ouroborosast/rule-updates
           delete-branch: true
-          add-paths: |
-            .github/ouroborosast/rules/overrides/**
-            .github/ouroborosast/rules/custom/**
-            .github/ouroborosast/rules/suppressions.yaml
-            .github/ouroborosast/rules/snyk-sanitizers.yaml
+          # The whole rules folder: a file the run didn't create (snyk-sanitizers.yaml when no
+          # sanitizer is proposed) would abort git add. rules/baseline/ is git-ignored.
+          add-paths: .github/ouroborosast/rules
           commit-message: "rules: OuroborosAST-tuned updates"
           title: "rules: OuroborosAST-tuned OpenGrep updates"
           body-path: ${{ runner.temp }}/pr-body.md
