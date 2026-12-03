@@ -1,0 +1,38 @@
+# Proposed Snyk Code custom sanitizers (Rule Extensions), managed by ouroborosast.
+# Nothing here is applied automatically. Create each in Snyk (Group settings > Snyk Code >
+# Rule Extensions, or POST /groups/{group_id}/sast/rule_extensions) as a draft, run an
+# impact test, then publish and assign. Published extensions cannot change their signature.
+sanitizers:
+- id: san-6d7bb97464
+  rule_id: snyk:javascript/XSS
+  evidence: Snyk ignores
+  status: proposed
+  fully_qualified_name: lib/encoding.toHtmlEntities
+  function_name: toHtmlEntities
+  defined_in: lib/encoding.js
+  type: flows_through_sanitizer
+  rule_keys:
+  - XSS
+  language: javascript
+  clears:
+  - fp1:01f608deda1734c299ee9644
+  clears_locations:
+  - routes/directory.js:34
+  reasoning: 'Finding [0]: lib/encoding.js defines toHtmlEntities, a first-party named function that returns
+    the encoded string. It replaces & < > " '' / ` = with entities, which is correct for HTML text nodes
+    and quoted attributes. It is used in a text node at routes/directory.js:34, so it clears finding [0].
+    Finding [1]: escapeHtml in xss-example-fixed.js also escapes & < > " '' in a text node and returns
+    the safe value, which is adequate for that context. But its flow goes through a chain of .replace
+    calls inside the function, and it is a different function in a different file. The schema allows only
+    one function, so I register toHtmlEntities, which is the more thorough and shared helper, and clear
+    only [0]. Registering escapeHtml would be a separate sanitizer. The sqlIntegerLiteral and sqlIdentifier
+    helpers are not relevant to these XSS findings.'
+  judge_rationale: toHtmlEntities is a complete per-character encoder that always returns its encoded
+    output. It converts null/undefined to '' and coerces other values with String(). It has no early return
+    and no path that returns the raw input. It encodes & < > " ' / ` =, the full OWASP set for HTML body
+    and quoted-attribute contexts. Because it uses a hasOwnProperty lookup, prototype keys cannot interfere.
+    It is used as a flows-through sanitizer, and the cited finding reaches res.send in a text node, which
+    it fully neutralises. The rule key is limited to XSS, and the SQL helpers in the same file are not
+    involved. The remaining risk is misuse in a non-HTML context, such as a URL scheme or a JS string.
+    That risk matches the HTML escapers Snyk already recognises, so registering this function does not
+    lower detection below the existing baseline for equivalent code.

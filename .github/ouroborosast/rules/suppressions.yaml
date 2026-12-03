@@ -1,0 +1,157 @@
+# Suppression ledger, managed by ouroborosast. Review changes like any rule change.
+# Only `status: active` entries suppress. Approve proposed ones with
+#   ouroborosast suppressions approve <id> --by <name>
+suppressions:
+- id: sup-64edad3aa2
+  rule_id: javascript.express.security.audit.express-check-csurf-middleware-usage
+  fingerprint: fp1:517daf53a595fb86492cb0d9
+  path: xss-example-fixed.js
+  line: 2
+  snippet: const app = express();
+  status: proposed
+  justification: The app defines only a single GET route that reads a query parameter and returns HTML.
+    It has no state-changing endpoints, no authentication and no cookies or sessions, so there is nothing
+    for CSRF to abuse. The rule is a broad audit check for a missing middleware.
+  fp_reason: pattern_too_broad
+  confidence: 0.85
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:40+00:00, triage claude-sonnet-5-5
+- id: sup-093677cc93
+  rule_id: javascript.express.security.audit.express-check-csurf-middleware-usage
+  fingerprint: fp1:f2b26701da0479dfbef0eb5f
+  path: xss-example.js
+  line: 2
+  snippet: const app = express();
+  status: proposed
+  justification: The app only defines a GET route that does not change state, and there is no cookie or
+    session authentication. CSRF is not applicable to this code, and the rule is an INFO-level audit check
+    that flags any Express app without a CSRF library.
+  fp_reason: configuration_not_applicable
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:40+00:00, triage claude-sonnet-5-5
+- id: sup-01fe9a8a73
+  rule_id: javascript.express.security.audit.express-cookie-session-no-domain
+  fingerprint: fp1:6d98ef36bb5de6be101b0167
+  path: app.js
+  line: 44
+  snippet: 'app.use(session({ secret: ''keyboard cat'', name: ''connect.sid'', cookie: { path: ''/'' }
+    }))'
+  status: proposed
+  justification: 'The missing `domain` attribute is the safe default: the cookie is host-only and is not
+    shared with subdomains. Leaving it unset is not a vulnerability, and setting it would broaden the
+    cookie''s scope. The rule is a best-practice audit check.'
+  fp_reason: pattern_too_broad
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:40+00:00, triage claude-sonnet-5-5
+- id: sup-8c039f87c0
+  rule_id: javascript.express.security.audit.express-cookie-session-no-expires
+  fingerprint: fp1:3c0699e9b25771073f650c65
+  path: app.js
+  line: 44
+  snippet: 'app.use(session({ secret: ''keyboard cat'', name: ''connect.sid'', cookie: { path: ''/'' }
+    }))'
+  status: proposed
+  justification: Without `expires` or `maxAge`, express-session issues a browser-session cookie that is
+    discarded when the browser closes. This is the safer default, and server-side expiry still applies
+    to the session store. No exploitable weakness is shown.
+  fp_reason: pattern_too_broad
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:40+00:00, triage claude-sonnet-5-5
+- id: sup-db3b8e058f
+  rule_id: javascript.express.security.audit.express-cookie-session-no-httponly
+  fingerprint: fp1:438619aa72f38c8fe0fa75ad
+  path: app.js
+  line: 44
+  snippet: 'app.use(session({ secret: ''keyboard cat'', name: ''connect.sid'', cookie: { path: ''/'' }
+    }))'
+  status: proposed
+  justification: express-session defaults `httpOnly` to true, and the config sets only `path`, so the
+    session cookie is still HttpOnly. The rule only checks for an explicit `httpOnly:true` and does not
+    account for the default.
+  fp_reason: safe_api_usage
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:40+00:00, triage claude-sonnet-5-5
+- id: sup-93132aecc6
+  rule_id: javascript.express.security.audit.xss.ejs.template-explicit-unescape
+  fingerprint: fp1:9d10d54d53d54a0d1a5052a1
+  path: views/layout.ejs
+  line: 12
+  snippet: <%- body %>
+  status: proposed
+  justification: '`<%- body %>` in layout.ejs is the standard express-ejs-layouts/express-layout pattern.
+    `body` is the already-rendered child view HTML, and the layout has to output it unescaped or the page
+    would display raw markup. Any user data inside the child views is escaped or not at that level, so
+    the layout line itself is not the vulnerability.'
+  fp_reason: pattern_too_broad
+  confidence: 0.88
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:40+00:00, triage claude-sonnet-5-5
+- id: sup-5f43ff4b18
+  rule_id: javascript.express.security.audit.xss.mustache.template-explicit-unescape
+  fingerprint: fp1:76ad353181c49ef5c75f4830
+  path: views/layout.hbs
+  line: 12
+  snippet: '{{{body}}}'
+  status: proposed
+  justification: '`{{{body}}}` in a layout template is the standard pattern for inserting the already-rendered
+    child view into the layout. It must be unescaped, or the page would show escaped HTML. The `body`
+    value comes from the view engine''s rendering of the inner template, not directly from user input.
+    Any user data inside that inner view is escaped or not by that view''s own template, so this line
+    adds no separate XSS sink.'
+  fp_reason: pattern_too_broad
+  confidence: 0.88
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:40+00:00, triage claude-sonnet-5-5
+- id: sup-9a4d6b5bdf
+  rule_id: javascript.express.security.injection.tainted-sql-string
+  fingerprint: fp1:2f10dd752162b9a5c7cf4375
+  path: routes/directory.js
+  line: 25
+  snippet: var rows = await typeorm.getConnection('mysql').query('SELECT id, name, role FROM users ORDER
+    BY ' + column);
+  status: proposed
+  justification: The value concatenated into the ORDER BY clause comes from sqlIdentifier, which returns
+    only an element of the hardcoded SORTABLE allowlist or the constant fallback 'id'. It uses strict
+    equality, so no attacker-controlled string can reach the query. The rule does not recognize this custom
+    allowlist helper as a sanitizer, so it flags the line anyway.
+  fp_reason: sanitized_or_encoded
+  confidence: 0.96
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:40+00:00, triage claude-sonnet-5-5
+- id: sup-98411be4c7
+  rule_id: javascript.lang.security.html-in-template-string
+  fingerprint: fp1:4d5940dd8466c1642f527b6f
+  path: xss-example-fixed.js
+  line: 18
+  snippet: res.send(`<h1>Hello, ${safeName}!</h1>`);
+  status: active
+  justification: The interpolated `safeName` comes from `escapeHtml`, which escapes &, <, >, " and '.
+    That is correct encoding for the HTML text context inside the <h1>. A non-string `name`, such as an
+    array from `?name=a&name=b`, would make `.replace` throw a TypeError and return a 500, not inject
+    markup.
+  fp_reason: sanitized_or_encoded
+  confidence: 0.93
+  approved_by: policy:auto
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:40+00:00, triage claude-sonnet-5-5
