@@ -135,6 +135,73 @@ suppressions:
   created_at: '2026-12-02'
   expires_at: '2027-03-02'
   evidence: run 2026-12-02T21:34:05+00:00, triage claude-sonnet-5-5
+- id: sup-17be9b3c98
+  rule_id: snyk:javascript/NoRateLimitingForExpensiveWebOperation
+  fingerprint: fp1:2e7292c92999045688b44bae
+  path: routes/index.js
+  line: 80
+  snippet: 'exports.login = function (req, res, next) { return res.render(''admin'', { title: ''Admin
+    Access'', granted: false, redirectPage: req.query.redirectPage }); };'
+  status: proposed
+  justification: The login handler only renders a template. The 'file system operation' is view rendering,
+    which is cheap and not an expensive operation. Missing rate limiting here is not a meaningful DoS
+    vector.
+  fp_reason: pattern_too_broad
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T02:01:11+00:00, triage claude-sonnet-5-5
+- id: sup-3d73123c2a
+  rule_id: snyk:javascript/NoRateLimitingForExpensiveWebOperation
+  fingerprint: fp1:b90149ce02b944551a8386ce
+  path: routes/index.js
+  line: 88
+  snippet: 'exports.admin = function (req, res, next) { return res.render(''admin'', { title: ''Admin
+    Access Granted'', granted: true, }); };'
+  status: proposed
+  justification: The admin handler only renders a static template, and the route is behind the isLoggedIn
+    check. Template rendering is not an expensive operation.
+  fp_reason: pattern_too_broad
+  confidence: 0.85
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T02:01:11+00:00, triage claude-sonnet-5-5
+- id: sup-715c1dfa4f
+  rule_id: snyk:javascript/NoRateLimitingForExpensiveWebOperation
+  fingerprint: fp1:953f391fa876b9f1863d239c
+  path: routes/index.js
+  line: 95
+  snippet: exports.get_account_details = function(req, res, next) { // @TODO need to add a database call
+    to get the profile from the database // and provide it to the view to display const profile = {} return
+    re
+  status: proposed
+  justification: get_account_details renders a template with an empty profile object. This is a trivial
+    operation and not a meaningful resource-exhaustion target.
+  fp_reason: pattern_too_broad
+  confidence: 0.85
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T02:01:11+00:00, triage claude-sonnet-5-5
+- id: sup-5a789a73bd
+  rule_id: snyk:javascript/NoRateLimitingForExpensiveWebOperation
+  fingerprint: fp1:915168676499c7aa34ce89c8
+  path: routes/index.js
+  line: 102
+  snippet: exports.save_account_details = function(req, res, next) { // get the profile details from the
+    JSON const profile = req.body // validate the input if (validator.isEmail(profile.email, { allow_display_n
+  status: proposed
+  justification: save_account_details validates input and then renders a template. This is cheap work,
+    and the 'file system operation' is just view rendering. The lack of rate limiting is not a significant
+    DoS risk.
+  fp_reason: pattern_too_broad
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T02:01:11+00:00, triage claude-sonnet-5-5
 - id: sup-08b81dc0f8
   rule_id: snyk:javascript/XSS
   fingerprint: fp1:732588a1c282d24291a689d3
