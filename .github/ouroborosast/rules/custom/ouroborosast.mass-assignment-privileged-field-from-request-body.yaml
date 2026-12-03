@@ -1,0 +1,54 @@
+rules:
+- id: ouroborosast.mass-assignment-privileged-field-from-request-body
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: A privileged attribute (role, isAdmin, permissions, etc.) is copied directly from the request
+    body into an object that is persisted. A client can set it to any value, such as 'admin', and escalate
+    privileges. Never take privileged fields from user input. Assign them server-side, or pick only an
+    explicit allow-list of safe fields, and require authentication and authorization on the endpoint.
+  metadata:
+    cwe:
+    - 'CWE-915: Improperly Controlled Modification of Dynamically-Determined Object Attributes'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: HIGH
+    impact: HIGH
+    references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html
+    - https://owasp.org/API-Security/editions/2023/en/0xa3-broken-object-property-level-authorization/
+    technology:
+    - express
+    - typeorm
+    - node.js
+  pattern-either:
+  - patterns:
+    - pattern-inside: '$U.$F = req.body.$G;
+
+        ...
+
+        '
+    - pattern-either:
+      - pattern: '$R.save($U)
+
+          '
+      - pattern: '$R.create($U)
+
+          '
+    - metavariable-regex:
+        metavariable: $F
+        regex: ^(role|roles|isAdmin|is_admin|admin|isSuperuser|is_superuser|isStaff|permissions|privileges|userRole|accessLevel)$
+  - patterns:
+    - pattern-either:
+      - pattern: '$R.save({..., $F: req.body.$G, ...})
+
+          '
+      - pattern: '$R.create({..., $F: req.body.$G, ...})
+
+          '
+    - metavariable-regex:
+        metavariable: $F
+        regex: ^(role|roles|isAdmin|is_admin|admin|isSuperuser|is_superuser|isStaff|permissions|privileges|userRole|accessLevel)$

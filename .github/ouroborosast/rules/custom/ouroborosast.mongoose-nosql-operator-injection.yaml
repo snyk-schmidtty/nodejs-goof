@@ -1,0 +1,113 @@
+rules:
+- id: ouroborosast.mongoose-nosql-operator-injection
+  mode: taint
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: 'Request body or query data is used directly in a Mongoose/MongoDB query filter. Body and query
+    values can be objects (for example {"$ne": ""} or {"$gt": ""}), which turns the filter into an operator
+    match and can bypass authentication or leak data. Cast values to the expected type (String(value),
+    Number(value)), strip operator keys with mongo-sanitize, or validate the input with a schema before
+    building the query.
+
+    '
+  options:
+    interfile: false
+  pattern-sources:
+  - pattern: 'req.body
+
+      '
+  - pattern: 'req.query
+
+      '
+  - pattern: 'request.body
+
+      '
+  - pattern: 'request.query
+
+      '
+  pattern-sanitizers:
+  - pattern: 'String(...)
+
+      '
+  - pattern: 'Number(...)
+
+      '
+  - pattern: 'parseInt(...)
+
+      '
+  - pattern: 'parseFloat(...)
+
+      '
+  - pattern: '$X.toString()
+
+      '
+  - pattern: 'mongoSanitize(...)
+
+      '
+  - pattern: 'mongoSanitize.sanitize(...)
+
+      '
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: '$MODEL.find($Q, ...)
+
+          '
+      - pattern: '$MODEL.findOne($Q, ...)
+
+          '
+      - pattern: '$MODEL.findOneAndUpdate($Q, ...)
+
+          '
+      - pattern: '$MODEL.findOneAndDelete($Q, ...)
+
+          '
+      - pattern: '$MODEL.findOneAndRemove($Q, ...)
+
+          '
+      - pattern: '$MODEL.updateOne($Q, ...)
+
+          '
+      - pattern: '$MODEL.updateMany($Q, ...)
+
+          '
+      - pattern: '$MODEL.deleteOne($Q, ...)
+
+          '
+      - pattern: '$MODEL.deleteMany($Q, ...)
+
+          '
+      - pattern: '$MODEL.countDocuments($Q, ...)
+
+          '
+      - pattern: '$MODEL.count($Q, ...)
+
+          '
+    - pattern-not: '$MODEL.find(($ARGS) => $BODY, ...)
+
+        '
+    - pattern-not: '$MODEL.find(function (...) {...}, ...)
+
+        '
+    - pattern-not: '$MODEL.find(async ($ARGS) => $BODY, ...)
+
+        '
+    - focus-metavariable: $Q
+  metadata:
+    cwe:
+    - 'CWE-943: Improper Neutralization of Special Elements in Data Query Logic'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: HIGH
+    impact: HIGH
+    technology:
+    - mongoose
+    - mongodb
+    - express
+    references:
+    - https://owasp.org/www-community/attacks/NoSQL_injection
+    - https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html

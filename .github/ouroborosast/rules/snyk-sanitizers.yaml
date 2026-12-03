@@ -51,24 +51,30 @@ sanitizers:
   - fp1:01f608deda1734c299ee9644
   clears_locations:
   - routes/directory.js:34
-  reasoning: Two functions look like sanitizers, but only one fits a single registration. `encoding.toHtmlEntities`
-    in lib/encoding.js is a named, exported first-party function that returns the encoded string. It coerces
-    the input to a string, so arrays and objects cannot slip through. It replaces & < > " ' / ` = with
-    entities, which is context-correct for the HTML text node at routes/directory.js:34, so it clears
-    finding [1]. `escapeHtml` in xss-example-fixed.js would clear finding [0], since it escapes the five
-    key characters and throws on non-string input. It is a non-exported local function in a standalone
-    script, so it has no usable module export to register as a Rule Extension FQN. I therefore register
-    `toHtmlEntities` for finding [1].
-  judge_rationale: The verdict rests on the code in lib/encoding.js, not on the reasoning text. `toHtmlEntities`
-    coerces any input (null, undefined, arrays, objects) to a string. It then walks every character and
-    replaces & < > " ' / ` = with entities via an own-property lookup in a fixed map, so there is no regex-without-global
-    bug, no blocklist gap for the HTML text and quoted-attribute contexts, and no prototype-pollution
-    lookup issue. It returns the encoded string, so `flows_through_sanitizer` matches how it is used.
-    The finding it clears is an HTML text node sink (`res.send`), where this encoding fully neutralises
-    markup injection. The function is at least as strong as widely accepted XSS sanitizers such as escape-html.
-    Its residual weakness in URL, JS and event-handler contexts is the same one generic HTML-escape sanitizers
-    carry. The rule key is limited to XSS, and the SQL helpers are not included. Approved, with the context
-    limitations noted.
+  reasoning: Both XSS findings go through a first-party named function that HTML-encodes the value before
+    it reaches res.send. Finding [1] uses encoding.toHtmlEntities in lib/encoding.js. It coerces the input
+    to a string and replaces & < > " ' / ` = with entities, which is correct for HTML text nodes and quoted
+    attributes, and it returns the encoded string, so it is a flows_through sanitizer. It also handles
+    arrays and objects safely by converting them with String(). Finding [0] uses escapeHtml in xss-example-fixed.js.
+    It escapes & < > " ' and is correct for text content, but it is a different function in a different
+    file. It throws a TypeError on non-string input such as arrays, and that is a crash rather than a
+    bypass. A single registered sanitizer can cover only one of them, so I chose toHtmlEntities as the
+    stronger and more widely shared helper. It is exported from lib/encoding.js, which is a module-level
+    helper used by routes, so registering it is useful across the codebase. It clears finding [1] only.
+    The sibling helpers sqlIntegerLiteral and sqlIdentifier are for SQL and are irrelevant to the XSS
+    rule.
+  judge_rationale: 'The code does what it claims. It coerces null or undefined to '''' and anything else
+    via String(), then walks every character and replaces & < > " '' / ` = with entities from a fixed
+    table, checked with hasOwnProperty so there is no prototype lookup. It returns the encoded string,
+    so flows_through_sanitizer is the correct type. No input type bypasses it: arrays, objects and custom
+    toString results are all stringified first and then encoded. The output is safe for HTML text nodes
+    and quoted attribute values, which is the context of the cleared finding (user input sent via res.send
+    as HTML). It is also largely robust in unquoted attributes, because ''='', quotes and backtick are
+    encoded and no handler value can be assigned. The character set is a superset of escape-html and lodash.escape,
+    which Snyk already treats as XSS sanitizers, so registering this function does not lower the bar below
+    the scanner''s existing standard. The single rule key, XSS, matches the evidence. The remaining risks
+    (javascript: URLs, JS-in-HTML contexts, and FQN collisions) apply to every HTML escaper and do not
+    justify rejection.'
 - id: san-af2971d692
   rule_id: snyk:javascript/Sqli
   evidence: Snyk ignores
@@ -84,23 +90,20 @@ sanitizers:
   - fp1:caf172075375a548586e0650
   clears_locations:
   - routes/directory.js:14
-  reasoning: The finding at routes/directory.js:14 flows from req.query.id through encoding.sqlIntegerLiteral
-    into a concatenated SQL string. I checked lib/encoding.js and the function really does neutralise
-    the input. It converts the value to a string and throws a RangeError unless it is 1-15 characters,
-    each with char code 48-57 (ASCII digits). It returns the input only if every character is a digit,
-    so the return value cannot contain quotes, whitespace, comments or operators. This is strict allowlist
-    validation inside a named first-party function, not a blocklist or length-only check. The digits-only
-    output is safe in a numeric SQL context, which is how it is used here. The return value is the safe
-    data, so it is a flows_through_sanitizer. The other helpers (sqlIdentifier, toHtmlEntities) are not
-    part of this finding.
-  judge_rationale: The code at lib/encoding.js:35-47 matches the claim. It coerces the input with `String(value)`
-    and throws a `RangeError` unless the result is 1-15 characters long. It also throws unless every character's
-    code is between 48 and 57 (ASCII digits only). It then returns that coerced string, never the original
-    object. Arrays such as `['1','2']` stringify to "1,2" and are rejected because of the comma. Objects
-    with a custom `toString` can only get through by producing a digits-only string. The returned value
-    therefore cannot contain quotes, whitespace, comment markers, operators or non-ASCII characters. That
-    makes it inert in unquoted numeric, quoted string and other SQL contexts. Validation happens by throwing,
-    so the function never returns unchecked input. This is strict allowlist validation, not a blocklist
-    or length-only check. `flows_through_sanitizer` is the right type because the return value is the
-    safe data. The rule key is limited to `Sqli`, which is what the evidence supports. The other helpers
-    in the file are not part of this proposal.
+  reasoning: 'The finding at routes/directory.js:14 is SQL built by concatenating encoding.sqlIntegerLiteral(req.query.id).
+    That function in lib/encoding.js is a named first-party function. It converts the input to a string
+    and throws a RangeError unless it is 1-15 characters, each an ASCII digit (char codes 48-57). It then
+    returns the input, so the return value can only contain digits. That is a strict allowlist, not a
+    blocklist. Digits cannot break out of a numeric context in SQL, so the return value is safe data and
+    the function is a flows_through_sanitizer. The code confirms the Snyk ignore justification. Other
+    helpers do not fit this finding: sqlIdentifier is only for identifiers and toHtmlEntities is for HTML.'
+  judge_rationale: 'sqlIntegerLiteral coerces its input with String(), rejects empty strings and strings
+    longer than 15 characters, and throws a RangeError on any character outside char codes 48-57. It then
+    returns that coerced string, not the original object, so the return value can only be 1-15 ASCII digits.
+    The check is a strict allowlist, so the output cannot carry quotes, comments, whitespace, operators
+    or keywords. It cannot change the structure of a SQL statement in a numeric context, or even inside
+    a quoted literal. No argument type or call path can make the function return a non-digit string: it
+    either throws or returns digits. A flows_through_sanitizer is the right type because the function
+    is used as a wrapper whose return value is concatenated into SQL. Limiting the rule keys to Sqli matches
+    the evidence; the function does not cover other contexts and does not claim to. Treating it as a sanitizer
+    Group-wide would hide only flows that are actually neutralized.'
