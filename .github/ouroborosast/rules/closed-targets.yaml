@@ -2,23 +2,6 @@
 # evidence changes (new false positives or misses) or after it expires. Delete an entry to
 # make the next run try again.
 closed:
-- target: author:F259
-  digest: 8d60ad08647968ee
-  reason: judge assessed overfitting risk as high; judge did not approve; rule does not fire on the false
-    negative it targets; rule tests missing or failing
-  closed_at: '2026-12-03'
-  expires_at: '2027-02-01'
-- target: author:F471
-  digest: 1a1cc4d3f1780af2
-  reason: judge did not approve
-  closed_at: '2026-12-03'
-  expires_at: '2027-02-01'
-- target: author:F74
-  digest: 3fe5f12e00cbff54
-  reason: judge assessed overfitting risk as high; judge did not approve; rule does not fire on the false
-    negative it targets; rule tests missing or failing
-  closed_at: '2026-12-03'
-  expires_at: '2027-02-01'
 - target: tune:javascript.express.security.audit.express-check-csurf-middleware-usage
   digest: 589d627d93acaf96
   reason: 'proposer: not tunable - The false positive (xss-example-fixed.js) and the true positive (xss-example.js)
@@ -51,28 +34,11 @@ closed:
     is the root cause. The upstream tes'
   closed_at: '2026-12-03'
   expires_at: '2027-02-01'
-- target: tune:javascript.express.security.audit.xss.ejs.template-explicit-unescape
-  digest: 93132aecc6b53e32
-  reason: judge assessed overfitting risk as high; judge assessed the change as not generalising; judge
-    did not approve; lost 2 known true positive(s) on target; proposal tests missing or failing; upstream
-    regression tests no longer pass
-  closed_at: '2026-12-03'
-  expires_at: '2027-02-01'
-- target: tune:javascript.express.security.audit.xss.mustache.template-explicit-unescape
-  digest: 5f43ff4b1897a877
-  reason: judge assessed overfitting risk as high; judge assessed the change as not generalising; judge
-    did not approve; proposal tests missing or failing; upstream regression tests no longer pass
-  closed_at: '2026-12-03'
-  expires_at: '2027-02-01'
 - target: tune:javascript.express.security.injection.tainted-sql-string
   digest: 9a4d6b5bdf35a381
-  reason: judge assessed overfitting risk as high; judge assessed security posture as degraded; judge
-    assessed the change as not generalising; judge did not approve
-  closed_at: '2026-12-03'
-  expires_at: '2027-02-01'
-- target: tune:javascript.lang.security.html-in-template-string
-  digest: 98411be4c75e5594
-  reason: judge assessed overfitting risk as high; judge assessed the change as not generalising; judge
-    did not approve; proposal tests missing or failing
+  reason: 'proposer: not tunable - The only way to remove this false positive is to add a sanitizer for
+    `sqlIdentifier(...)`. Whether that helper is safe depends on its implementation (`lib/encoding`),
+    which is not shown. The claim that it allowlists with strict equality comes only from triage prose.
+    A name-based sanitizer would trus'
   closed_at: '2026-12-03'
   expires_at: '2027-02-01'

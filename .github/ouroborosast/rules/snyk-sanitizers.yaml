@@ -36,3 +36,71 @@ sanitizers:
     involved. The remaining risk is misuse in a non-HTML context, such as a URL scheme or a JS string.
     That risk matches the HTML escapers Snyk already recognises, so registering this function does not
     lower detection below the existing baseline for equivalent code.
+- id: san-6274092625
+  rule_id: snyk:javascript/XSS
+  evidence: Snyk ignores
+  status: proposed
+  fully_qualified_name: encoding.toHtmlEntities
+  function_name: toHtmlEntities
+  defined_in: lib/encoding.js
+  type: flows_through_sanitizer
+  rule_keys:
+  - XSS
+  language: javascript
+  clears:
+  - fp1:01f608deda1734c299ee9644
+  clears_locations:
+  - routes/directory.js:34
+  reasoning: Two functions look like sanitizers, but only one fits a single registration. `encoding.toHtmlEntities`
+    in lib/encoding.js is a named, exported first-party function that returns the encoded string. It coerces
+    the input to a string, so arrays and objects cannot slip through. It replaces & < > " ' / ` = with
+    entities, which is context-correct for the HTML text node at routes/directory.js:34, so it clears
+    finding [1]. `escapeHtml` in xss-example-fixed.js would clear finding [0], since it escapes the five
+    key characters and throws on non-string input. It is a non-exported local function in a standalone
+    script, so it has no usable module export to register as a Rule Extension FQN. I therefore register
+    `toHtmlEntities` for finding [1].
+  judge_rationale: The verdict rests on the code in lib/encoding.js, not on the reasoning text. `toHtmlEntities`
+    coerces any input (null, undefined, arrays, objects) to a string. It then walks every character and
+    replaces & < > " ' / ` = with entities via an own-property lookup in a fixed map, so there is no regex-without-global
+    bug, no blocklist gap for the HTML text and quoted-attribute contexts, and no prototype-pollution
+    lookup issue. It returns the encoded string, so `flows_through_sanitizer` matches how it is used.
+    The finding it clears is an HTML text node sink (`res.send`), where this encoding fully neutralises
+    markup injection. The function is at least as strong as widely accepted XSS sanitizers such as escape-html.
+    Its residual weakness in URL, JS and event-handler contexts is the same one generic HTML-escape sanitizers
+    carry. The rule key is limited to XSS, and the SQL helpers are not included. Approved, with the context
+    limitations noted.
+- id: san-af2971d692
+  rule_id: snyk:javascript/Sqli
+  evidence: Snyk ignores
+  status: proposed
+  fully_qualified_name: encoding.sqlIntegerLiteral
+  function_name: sqlIntegerLiteral
+  defined_in: lib/encoding.js
+  type: flows_through_sanitizer
+  rule_keys:
+  - Sqli
+  language: javascript
+  clears:
+  - fp1:caf172075375a548586e0650
+  clears_locations:
+  - routes/directory.js:14
+  reasoning: The finding at routes/directory.js:14 flows from req.query.id through encoding.sqlIntegerLiteral
+    into a concatenated SQL string. I checked lib/encoding.js and the function really does neutralise
+    the input. It converts the value to a string and throws a RangeError unless it is 1-15 characters,
+    each with char code 48-57 (ASCII digits). It returns the input only if every character is a digit,
+    so the return value cannot contain quotes, whitespace, comments or operators. This is strict allowlist
+    validation inside a named first-party function, not a blocklist or length-only check. The digits-only
+    output is safe in a numeric SQL context, which is how it is used here. The return value is the safe
+    data, so it is a flows_through_sanitizer. The other helpers (sqlIdentifier, toHtmlEntities) are not
+    part of this finding.
+  judge_rationale: The code at lib/encoding.js:35-47 matches the claim. It coerces the input with `String(value)`
+    and throws a `RangeError` unless the result is 1-15 characters long. It also throws unless every character's
+    code is between 48 and 57 (ASCII digits only). It then returns that coerced string, never the original
+    object. Arrays such as `['1','2']` stringify to "1,2" and are rejected because of the comma. Objects
+    with a custom `toString` can only get through by producing a digits-only string. The returned value
+    therefore cannot contain quotes, whitespace, comment markers, operators or non-ASCII characters. That
+    makes it inert in unquoted numeric, quoted string and other SQL contexts. Validation happens by throwing,
+    so the function never returns unchecked input. This is strict allowlist validation, not a blocklist
+    or length-only check. `flows_through_sanitizer` is the right type because the return value is the
+    safe data. The rule key is limited to `Sqli`, which is what the evidence supports. The other helpers
+    in the file are not part of this proposal.
