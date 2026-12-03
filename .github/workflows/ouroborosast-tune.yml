@@ -41,6 +41,7 @@ jobs:
     permissions:
       contents: write # push the rule-update branch
       pull-requests: write # open the PR
+      actions: write # dispatch the gate on the rule-update branch
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,7 +63,7 @@ jobs:
 
       - name: Run OuroborosAST
         id: harness
-        uses: 797-Enterprises/ouroborosast@ec31273ca9b37fc0b8d00d35d67b0fb685272d2b # main
+        uses: 797-Enterprises/ouroborosast@768ca51e21d8d85808a2d6c9f1518bd07218d5da # main
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
@@ -117,6 +118,7 @@ jobs:
           } > "${RUNNER_TEMP}/pr-body.md"
 
       - name: Propose rule updates
+        id: cpr
         if: steps.harness.outputs.report != ''
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
@@ -129,3 +131,11 @@ jobs:
           title: "rules: OuroborosAST-tuned OpenGrep updates"
           body-path: ${{ runner.temp }}/pr-body.md
           labels: ouroborosast, rules
+
+      - name: Gate the rule-update PR
+        # A PR opened with GITHUB_TOKEN starts no pull_request workflows; workflow_dispatch
+        # is the exception, so run the gate on the branch and its result shows on the PR.
+        if: steps.cpr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ouroborosast-gate.yml --repo "${GITHUB_REPOSITORY}" --ref ouroborosast/rule-updates
