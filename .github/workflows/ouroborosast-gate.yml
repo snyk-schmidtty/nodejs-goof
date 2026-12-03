@@ -7,6 +7,9 @@ on:
   push:
     branches: [master]
   pull_request:
+  # The tune workflow dispatches this on its rule-update branch: PRs opened with GITHUB_TOKEN
+  # trigger no pull_request runs, so without it the new rules would merge ungated.
+  workflow_dispatch:
 
 permissions: {}
 
@@ -31,7 +34,7 @@ jobs:
         # goof is vulnerable on purpose, so the gate always fails. Report instead of blocking;
         # delete this line to make the gate a required check.
         continue-on-error: true
-        uses: 797-Enterprises/ouroborosast@ec31273ca9b37fc0b8d00d35d67b0fb685272d2b # main
+        uses: 797-Enterprises/ouroborosast@768ca51e21d8d85808a2d6c9f1518bd07218d5da # main
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
@@ -47,11 +50,24 @@ jobs:
       - name: Upload OpenGrep SARIF to code scanning
         if: >-
           always() && steps.gate.outputs.sarif != '' &&
-          (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: ${{ steps.gate.outputs.sarif }}
           category: ouroborosast-opengrep
+
+      # Code scanning ignores SARIF suppressions: dismiss what the ledger suppresses (and
+      # reopen what it no longer does), so open alerts match the gate.
+      - name: Reconcile code-scanning alerts with the ledger
+        if: >-
+          always() && steps.gate.outputs.sarif != '' &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: 797-Enterprises/ouroborosast@768ca51e21d8d85808a2d6c9f1518bd07218d5da # main
+        with:
+          mode: dismiss-alerts
+          target: .
+          sarif: ${{ steps.gate.outputs.sarif }}
+          sarif-category: ouroborosast-opengrep
 
       - name: Upload gate results
         if: always() && steps.gate.outputs.out-dir != ''
