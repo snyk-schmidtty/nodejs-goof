@@ -1,0 +1,78 @@
+rules:
+- id: ouroborosast.nodejs-request-data-to-shell-exec
+  mode: taint
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: 'User-controlled request data flows into a shell command executed by child_process exec/execSync.
+    Shell metacharacters such as ; | $() and backticks allow arbitrary command execution. Avoid the shell:
+    use execFile or spawn with a fixed program and an argument array (without shell: true), validate input
+    against a strict allow-list, or escape the value with a vetted library such as shell-quote.
+
+    '
+  metadata:
+    cwe:
+    - 'CWE-78: Improper Neutralization of Special Elements used in an OS Command (''OS Command Injection'')'
+    category: security
+    subcategory:
+    - vuln
+    confidence: HIGH
+    likelihood: HIGH
+    impact: HIGH
+    references:
+    - https://owasp.org/www-community/attacks/Command_Injection
+    - https://nodejs.org/api/child_process.html#child_processexeccommand-options-callback
+    technology:
+    - nodejs
+    - express
+  pattern-sources:
+  - pattern-either:
+    - pattern: 'req.body
+
+        '
+    - pattern: 'req.query
+
+        '
+    - pattern: 'req.params
+
+        '
+    - pattern: 'req.cookies
+
+        '
+    - pattern: 'req.headers
+
+        '
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: 'exec($CMD, ...)
+
+          '
+      - pattern: 'execSync($CMD, ...)
+
+          '
+      - pattern: 'child_process.exec($CMD, ...)
+
+          '
+      - pattern: 'child_process.execSync($CMD, ...)
+
+          '
+    - focus-metavariable: $CMD
+  pattern-sanitizers:
+  - pattern-either:
+    - pattern: 'shellescape(...)
+
+        '
+    - pattern: 'shellQuote.quote(...)
+
+        '
+    - pattern: 'escapeshellarg(...)
+
+        '
+    - pattern: 'parseInt(...)
+
+        '
+    - pattern: 'Number(...)
+
+        '

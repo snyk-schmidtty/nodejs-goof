@@ -1,0 +1,56 @@
+rules:
+- id: ouroborosast.zip-slip-archive-extraction-user-input
+  mode: taint
+  languages:
+  - javascript
+  - typescript
+  severity: WARNING
+  message: 'A user-supplied archive is extracted with AdmZip (extractAllTo/extractEntryTo) without validating
+    entry names. Entries such as ../../x can be written outside the target directory (Zip Slip) and overwrite
+    arbitrary files. Iterate over zip.getEntries(), reject names that are absolute or whose resolved path
+    is not inside the intended destination, and extract only validated entries; also upgrade adm-zip and
+    avoid overwrite=true.
+
+    '
+  metadata:
+    cwe:
+    - 'CWE-22: Improper Limitation of a Pathname to a Restricted Directory (''Path Traversal'')'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: MEDIUM
+    impact: HIGH
+    references:
+    - https://security.snyk.io/research/zip-slip-vulnerability
+    - https://owasp.org/www-community/attacks/Path_Traversal
+    technology:
+    - express
+    - adm-zip
+    - nodejs
+  pattern-sources:
+  - pattern: 'req.files.$F.data
+
+      '
+  - pattern: 'req.files.$F
+
+      '
+  - pattern: 'req.body
+
+      '
+  - pattern: 'req.query
+
+      '
+  - pattern: 'req.params
+
+      '
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: '$ZIP.extractAllTo(...)
+
+          '
+      - pattern: '$ZIP.extractEntryTo(...)
+
+          '
+    - focus-metavariable: $ZIP

@@ -1,0 +1,63 @@
+rules:
+- id: ouroborosast.express-open-redirect-user-controlled-url
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  mode: taint
+  message: 'A user-controlled value (request body, query, params, or a redirect-style function parameter
+    such as `redirectPage`) is passed to `res.redirect()` without validation. An attacker can craft a
+    link or form that sends users to a malicious external site, for example after login. Only redirect
+    to relative paths or to hosts on an allowlist. For example, require the target to start with a single
+    `/` and not `//` or `/\`, or map user input to a fixed set of known destinations.
+
+    '
+  metadata:
+    cwe:
+    - 'CWE-601: URL Redirection to Untrusted Site (''Open Redirect'')'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: MEDIUM
+    impact: MEDIUM
+    technology:
+    - express
+    - javascript
+    - nodejs
+    references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html
+    - https://cwe.mitre.org/data/definitions/601.html
+  pattern-sources:
+  - patterns:
+    - pattern-either:
+      - pattern: req.body
+      - pattern: req.query
+      - pattern: req.params
+      - pattern: req.headers.referer
+  - patterns:
+    - pattern-either:
+      - pattern: 'function $F(..., $P, ...) { ... }
+
+          '
+      - pattern: 'function (..., $P, ...) { ... }
+
+          '
+      - pattern: '(..., $P, ...) => { ... }
+
+          '
+    - focus-metavariable: $P
+    - metavariable-regex:
+        metavariable: $P
+        regex: (?i)^(redirect|redirectPage|redirect_?url|redirect_?to|return_?to|return_?url|returnPage|next|next_?url|goto|target|dest|destination|continue)$
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: $RES.redirect($URL)
+      - pattern: $RES.redirect($STATUS, $URL)
+    - metavariable-regex:
+        metavariable: $RES
+        regex: ^(res|response|reply)$
+    - focus-metavariable: $URL
+  pattern-sanitizers:
+  - pattern: encodeURIComponent(...)

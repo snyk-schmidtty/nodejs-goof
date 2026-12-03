@@ -1,0 +1,78 @@
+# Targets OuroborosAST stopped trying, managed by ouroborosast. Each entry reopens when its
+# evidence changes (new false positives or misses) or after it expires. Delete an entry to
+# make the next run try again.
+closed:
+- target: author:F259
+  digest: 8d60ad08647968ee
+  reason: judge assessed overfitting risk as high; judge did not approve; rule does not fire on the false
+    negative it targets; rule tests missing or failing
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: author:F471
+  digest: 1a1cc4d3f1780af2
+  reason: judge did not approve
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: author:F74
+  digest: 3fe5f12e00cbff54
+  reason: judge assessed overfitting risk as high; judge did not approve; rule does not fire on the false
+    negative it targets; rule tests missing or failing
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: tune:javascript.express.security.audit.express-check-csurf-middleware-usage
+  digest: 589d627d93acaf96
+  reason: 'proposer: not tunable - The false positive (xss-example-fixed.js) and the true positive (xss-example.js)
+    have the same structure. Each one does `const express = require(''express''); const app = express();`,
+    defines a single GET route, and has no CSRF middleware. The only difference is that the fixed file
+    escapes HTML, which'
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: tune:javascript.express.security.audit.express-cookie-session-no-domain
+  digest: 01fe9a8a733dccac
+  reason: 'proposer: not tunable - The only false positive is a session() call with no `domain` in its
+    cookie config, and the triage says this is a safe default. That is exactly the condition the rule
+    is meant to flag, and the upstream test expects a match for test4 (`opts.cookie = {...}` with no domain).
+    The FP at app.js:44 has the'
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: tune:javascript.express.security.audit.express-cookie-session-no-expires
+  digest: 8c039f87c0af0422
+  reason: 'proposer: not tunable - The flagged code, `session({secret, name, cookie: {path: ''/''}})`,
+    has the same structure as the true positive in the upstream test (test6): a session config with a
+    cookie object and no `expires`. The triage argument is that a browser-session cookie is a safe default.
+    That argues the rule''s premise i'
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: tune:javascript.express.security.audit.express-cookie-session-no-httponly
+  digest: db3b8e058fb6acbf
+  reason: 'proposer: not tunable - The false positive is a session() call whose cookie option is `{ path:
+    ''/'' }`, with no httpOnly key. express-session and cookie-session both default httpOnly to true,
+    so this call is safe. The rule reports any call that lacks an explicit `httpOnly: true`, and that
+    is the root cause. The upstream tes'
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: tune:javascript.express.security.audit.xss.ejs.template-explicit-unescape
+  digest: 93132aecc6b53e32
+  reason: judge assessed overfitting risk as high; judge assessed the change as not generalising; judge
+    did not approve; lost 2 known true positive(s) on target; proposal tests missing or failing; upstream
+    regression tests no longer pass
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: tune:javascript.express.security.audit.xss.mustache.template-explicit-unescape
+  digest: 5f43ff4b1897a877
+  reason: judge assessed overfitting risk as high; judge assessed the change as not generalising; judge
+    did not approve; proposal tests missing or failing; upstream regression tests no longer pass
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: tune:javascript.express.security.injection.tainted-sql-string
+  digest: 9a4d6b5bdf35a381
+  reason: judge assessed overfitting risk as high; judge assessed security posture as degraded; judge
+    assessed the change as not generalising; judge did not approve
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: tune:javascript.lang.security.html-in-template-string
+  digest: 98411be4c75e5594
+  reason: judge assessed overfitting risk as high; judge assessed the change as not generalising; judge
+    did not approve; proposal tests missing or failing
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
