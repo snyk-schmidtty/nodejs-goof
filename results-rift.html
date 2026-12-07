@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Language" content="en-us">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Snyk Rift test report</title>
+  <meta name="description" content="30 findings reported by snyk rift test.">
+  <base target="_blank">
+  <link rel="icon" type="image/png" href="https://res.cloudinary.com/snyk/image/upload/v1468845142/favicon/favicon.png"
+    sizes="194x194">
+  <link rel="shortcut icon" href="https://res.cloudinary.com/snyk/image/upload/v1468845142/favicon/favicon.ico">
+  <style type="text/css">
+  
+    body {
+      -moz-font-feature-settings: "pnum";
+      -webkit-font-feature-settings: "pnum";
+      font-variant-numeric: proportional-nums;
+      display: flex;
+      flex-direction: column;
+      font-feature-settings: "pnum";
+      font-size: 100%;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-text-size-adjust: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #F5F5F5;
+      font-family: 'Arial', 'Helvetica', Calibri, sans-serif;
+    }
+  
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-weight: 500;
+    }
+  
+    a,
+    a:link,
+    a:visited {
+      border-bottom: 1px solid #4b45a9;
+      text-decoration: none;
+      color: #4b45a9;
+    }
+  
+    a:hover,
+    a:focus,
+    a:active {
+      border-bottom: 1px solid #4b45a9;
+    }
+  
+    hr {
+      border: none;
+      margin: 1em 0;
+      border-top: 1px solid #c5c5c5;
+    }
+  
+    ul {
+      padding: 0 1em;
+      margin: 1em 0;
+    }
+  
+    code {
+      background-color: #EEE;
+      color: #333;
+      padding: 0.25em 0.5em;
+      border-radius: 0.25em;
+    }
+  
+    pre {
+      background-color: #333;
+      font-family: monospace;
+      padding: 0.5em 1em 0.75em;
+      border-radius: 0.25em;
+      font-size: 14px;
+    }
+  
+    pre code {
+      padding: 0;
+      background-color: transparent;
+      color: #fff;
+    }
+  
+    a code {
+      border-radius: .125rem .125rem 0 0;
+      padding-bottom: 0;
+      color: #4b45a9;
+    }
+  
+    a[href^="http://"]:after,
+    a[href^="https://"]:after {
+      background-image: linear-gradient(transparent,transparent),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20112%20109%22%3E%3Cg%20id%3D%22Page-1%22%20fill%3D%22none%22%20fill-rule%3D%22evenodd%22%3E%3Cg%20id%3D%22link-external%22%3E%3Cg%20id%3D%22arrow%22%3E%3Cpath%20id%3D%22Line%22%20stroke%3D%22%234B45A9%22%20stroke-width%3D%2215%22%20d%3D%22M88.5%2021l-43%2042.5%22%20stroke-linecap%3D%22square%22%2F%3E%3Cpath%20id%3D%22Triangle%22%20fill%3D%22%234B45A9%22%20d%3D%22M111.2%200v50L61%200z%22%2F%3E%3C%2Fg%3E%3Cpath%20id%3D%22square%22%20fill%3D%22%234B45A9%22%20d%3D%22M66%2015H0v94h94V44L79%2059v35H15V30h36z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+      background-repeat: no-repeat;
+      background-size: .75rem;
+      content: "";
+      display: inline-block;
+      height: .75rem;
+      margin-left: .25rem;
+      width: .75rem;
+    }
+  
+  
+  /* Layout */
+  
+    [class*=layout-container] {
+      margin: 0 auto;
+      max-width: 71.25em;
+      padding: 1.9em 1.3em;
+      position: relative;
+    }
+    .layout-container--short {
+      padding-top: 0;
+      padding-bottom: 0;
+      max-width: 48.75em;
+    }
+  
+    .layout-container--short:after {
+      display: block;
+      content: "";
+      clear: both;
+    }
+  
+  /* Header */
+  
+    .header {
+      padding-bottom: 1px;
+    }
+  
+    .paths {
+      margin-left: 8px;
+    }
+    .header-wrap {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      padding-top: 2em;
+    }
+    .project__header {
+      background-color: #030328;
+      color: #fff;
+      margin-bottom: -1px;
+      padding-top: 1em;
+      padding-bottom: 0.25em;
+      border-bottom: 2px solid #BBB;
+    }
+  
+    .project__header__title {
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+      word-break: break-all;
+      margin-bottom: .1em;
+      margin-top: 0;
+    }
+  
+    .timestamp {
+      float: right;
+      clear: none;
+      margin-bottom: 0;
+    }
+  
+    .meta-counts {
+      clear: both;
+      display: block;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      margin: 0 0 1.5em;
+      color: #fff;
+      clear: both;
+      font-size: 1.1em;
+    }
+  
+    .meta-count {
+      display: block;
+      flex-basis: 100%;
+      margin: 0 1em 1em 0;
+      float: left;
+      padding-right: 1em;
+      border-right: 2px solid #fff;
+    }
+  
+    .meta-count:last-child {
+      border-right: 0;
+      padding-right: 0;
+      margin-right: 0;
+    }
+  
+  /* Card */
+  
+    .card {
+      background-color: #fff;
+      border: 1px solid #c5c5c5;
+      border-radius: .25rem;
+      margin: 0 0 2em 0;
+      position: relative;
+      min-height: 40px;
+      padding: 1.5em;
+    }
+  
+    .card .label {
+      background-color: #767676;
+      border: 2px solid #767676;
+      color: white;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      display: inline-block;
+      margin: 0;
+      border-radius: 0.25rem;
+    }
+  
+    .card .label__text {
+      vertical-align: text-top;
+        font-weight: bold;
+    }
+  
+    .card .label--critical {
+      background-color: #AB1A1A;
+      border-color: #AB1A1A;
+    }
+  
+    .card .label--high {
+      background-color: #CE5019;
+      border-color: #CE5019;
+    }
+  
+    .card .label--medium {
+      background-color: #D68000;
+      border-color: #D68000;
+    }
+  
+    .card .label--low {
+      background-color: #88879E;
+      border-color: #88879E;
+    }
+  
+    .severity--low {
+      border-color: #88879E;
+    }
+  
+    .severity--medium {
+      border-color: #D68000;
+    }
+  
+    .severity--high {
+      border-color: #CE5019;
+    }
+  
+    .severity--critical {
+      border-color: #AB1A1A;
+    }
+  
+    .card--vuln {
+      padding-top: 4em;
+    }
+  
+    .card--vuln .label {
+      left: 0;
+      position: absolute;
+      top: 1.1em;
+      padding-left: 1.9em;
+      padding-right: 1.9em;
+      border-radius: 0 0.25rem 0.25rem 0;
+    }
+  
+    .card--vuln .card__section h2 {
+      font-size: 22px;
+      margin-bottom: 0.5em;
+    }
+  
+    .card--vuln .card__section p {
+      margin: 0 0 0.5em 0;
+    }
+  
+    .card--vuln .card__meta {
+      padding: 0 0 0 1em;
+      margin: 0;
+      font-size: 1.1em;
+    }
+  
+    .card .card__meta__paths {
+      font-size: 0.9em;
+    }
+  
+    .card--vuln .card__title {
+      font-size: 28px;
+      margin-top: 0;
+    }
+  
+    .card--vuln .card__cta p {
+      margin: 0;
+      text-align: right;
+    }
+  
+    .source-panel {
+      clear: both;
+      display: flex;
+      justify-content: flex-start;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 0.5em 0;
+      width: fit-content;
+    }
+  
+  
+  
+  
+  /* Rift: experimental note */
+  
+    .experimental-note {
+      font-size: 0.9em;
+    }
+  
+    .experimental-note code {
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+  
+  /* Rift: severity tiles */
+  
+    .tiles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75em;
+      margin: 0;
+    }
+  
+    .tile {
+      background-color: #fff;
+      border: 1px solid #c5c5c5;
+      border-top: 3px solid #88879E;
+      border-radius: .25rem;
+      padding: 0.75em 1em;
+      flex: 1 1 8em;
+      min-width: 7em;
+    }
+  
+    .tile__count {
+      display: block;
+      font-size: 1.9em;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+  
+    .tile__label {
+      display: block;
+      font-size: 0.8em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #4a4a68;
+    }
+  
+    .tile--critical { border-top-color: #AB1A1A; }
+    .tile--high { border-top-color: #CE5019; }
+    .tile--medium { border-top-color: #D68000; }
+    .tile--low { border-top-color: #88879E; }
+  
+    .tile--critical .tile__count { color: #AB1A1A; }
+    .tile--high .tile__count { color: #CE5019; }
+    .tile--medium .tile__count { color: #D68000; }
+    .tile--low .tile__count { color: #6b6a85; }
+  
+  /* Rift: filter controls */
+  
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5em;
+      align-items: center;
+      margin-top: 1.5em;
+    }
+  
+    .chip {
+      font-family: inherit;
+      font-size: 0.8em;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background-color: #fff;
+      color: #4a4a68;
+      border: 1px solid #c5c5c5;
+      border-radius: .25rem;
+      padding: 0.5em 0.9em;
+      cursor: pointer;
+    }
+  
+    .chip[aria-pressed="true"] {
+      background-color: #030328;
+      border-color: #030328;
+      color: #fff;
+    }
+  
+    .chip:focus-visible,
+    #rift-filter:focus-visible {
+      outline: 2px solid #4b45a9;
+      outline-offset: 2px;
+    }
+  
+    #rift-filter {
+      font-family: inherit;
+      font-size: 0.9em;
+      padding: 0.5em 0.7em;
+      flex: 1 1 14em;
+      min-width: 0;
+      background-color: #fff;
+      color: #333;
+      border: 1px solid #c5c5c5;
+      border-radius: .25rem;
+    }
+  
+    .no-match {
+      display: none;
+      color: #4a4a68;
+    }
+  
+  /* Rift: finding card */
+  
+    .card--finding {
+      border-left-width: 4px;
+      border-left-style: solid;
+    }
+  
+    .card--finding .card__num {
+      font-family: monospace;
+      font-size: 0.7em;
+      color: #6b6a85;
+      margin-right: 0.6em;
+      vertical-align: middle;
+    }
+  
+    .locations {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1em 0;
+    }
+  
+    .locations__item {
+      font-size: 0.9em;
+      margin-bottom: 0.25em;
+      overflow-wrap: anywhere;
+    }
+  
+    .locations__lines {
+      font-family: monospace;
+      color: #4b45a9;
+      margin-left: 0.5em;
+      white-space: nowrap;
+    }
+  
+    .card--finding .no-fix-plan {
+      color: #CE5019;
+    }
+  
+  /* Rift: attack surface */
+  
+    .section-title {
+      font-size: 1.3em;
+      margin-bottom: 0.5em;
+    }
+  
+    .section-title__note {
+      font-size: 0.7em;
+      font-weight: 400;
+      color: #4a4a68;
+      letter-spacing: 0.05em;
+    }
+  
+    .surface-scroller {
+      overflow-x: auto;
+    }
+  
+    table.surface {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9em;
+    }
+  
+    table.surface td {
+      border-bottom: 1px solid #c5c5c5;
+      padding: 0.5em 0.5em 0.5em 0;
+      vertical-align: middle;
+    }
+  
+    table.surface code {
+      overflow-wrap: anywhere;
+    }
+  
+    .surface__count {
+      font-family: monospace;
+      text-align: right;
+      width: 3em;
+    }
+  
+    .surface__bar {
+      width: 38%;
+    }
+  
+    .surface__bar span {
+      display: block;
+      height: 6px;
+      background-color: #4b45a9;
+      opacity: 0.8;
+    }
+  
+  /* Rift: caveats */
+  
+    .caveats ul {
+      margin: 0;
+      padding-left: 1.2em;
+    }
+  
+    .caveats li {
+      margin-bottom: 0.6em;
+    }
+  
+  </style>
+</head>
+
+<body class="section-projects">
+  <main class="layout-stacked">
+        <div class="layout-stacked__header header">
+          <header class="project__header">
+            <div class="layout-container">
+              <a class="brand" href="https://snyk.io" title="Snyk">
+                <svg width="68px" height="35px" viewBox="0 0 68 35" version="1.1" xmlns="http://www.w3.org/2000/svg" role="img">
+                  <title>Snyk - Open Source Security</title>
+                  <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                    <g fill="#fff">
+                      <path d="M5.732,27.278 C3.445,27.278 1.589,26.885 0,26.124 L0.483,22.472 C2.163,23.296 4.056,23.689 5.643,23.689 C6.801,23.689 7.563,23.295 7.563,22.599 C7.563,20.594 0.333,21.076 0.333,15.839 C0.333,12.491 3.407,10.729 7.259,10.729 C9.179,10.729 11.161,11.249 12.444,11.704 L11.924,15.294 C10.577,14.774 8.747,14.291 7.222,14.291 C6.282,14.291 5.518,14.621 5.518,15.231 C5.518,17.208 12.903,16.815 12.903,21.925 C12.903,25.325 9.877,27.277 5.733,27.277 L5.732,27.278 Z M25.726,26.936 L25.726,17.894 C25.726,15.827 24.811,14.85 23.069,14.85 C22.219,14.85 21.329,15.09 20.719,15.46 L20.719,26.936 L15.352,26.936 L15.352,11.262 L20.602,10.83 L20.474,13.392 L20.652,13.392 C21.784,11.87 23.702,10.716 25.992,10.716 C28.736,10.716 31.112,12.416 31.112,16.436 L31.112,26.936 L25.724,26.936 L25.726,26.936 Z M61.175,26.936 L56.879,19.479 L56.446,19.479 L56.446,26.935 L51.082,26.935 L51.082,8.37 L56.447,0 L56.447,17.323 C57.515,16.017 61.112,11.059 61.112,11.059 L67.732,11.059 L61.454,17.689 L67.949,26.95 L61.175,26.95 L61.175,26.938 L61.175,26.936 Z M44.13,11.11 L41.93,18.262 C41.5,19.606 41.08,22.079 41.08,22.079 C41.08,22.079 40.75,19.516 40.292,18.172 L37.94,11.108 L31.928,11.108 L38.462,26.935 C37.572,29.04 36.199,30.815 34.369,30.815 C34.039,30.815 33.709,30.802 33.389,30.765 L31.255,34.061 C31.928,34.441 33.212,34.835 34.737,34.835 C38.703,34.835 41.359,31.627 43.215,26.885 L49.443,11.108 L44.132,11.108 L44.13,11.11 Z"></path>
+                    </g>
+                  </g>
+                </svg>
+              </a>
+              <div class="header-wrap">
+                  <h1 class="project__header__title">Snyk Rift test report</h1>
+    
+                <p class="timestamp">November 10th 2026, 3:24:27 pm (UTC+00:00)</p>
+              </div>
+    
+              <div class="source-panel">
+                <span class="experimental-note">Generated from <code>snyk rift test --experimental --json</code></span>
+              </div>
+    
+              <div class="meta-counts">
+                <div class="meta-count"><span>30</span> <span>total findings</span></div>
+              </div><!-- .meta-counts -->
+            </div><!-- .layout-container -->
+          </header><!-- .project__header -->
+        </div><!-- .layout-stacked__header -->
+
+        <section class="layout-container" style="padding-top: 20px; padding-bottom: 0;">
+          <div class="tiles">
+              <div class="tile tile--critical">
+                <span class="tile__count">2</span>
+                <span class="tile__label">critical</span>
+              </div>
+              <div class="tile tile--high">
+                <span class="tile__count">7</span>
+                <span class="tile__label">high</span>
+              </div>
+              <div class="tile tile--medium">
+                <span class="tile__count">14</span>
+                <span class="tile__label">medium</span>
+              </div>
+              <div class="tile tile--low">
+                <span class="tile__count">7</span>
+                <span class="tile__label">low</span>
+              </div>
+          </div>
+        </section>
+
+          <section class="layout-container" style="padding-top: 0; padding-bottom: 0;">
+            <div class="controls">
+              <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+                <button type="button" class="chip" data-filter="critical" aria-pressed="false">critical</button>
+                <button type="button" class="chip" data-filter="high" aria-pressed="false">high</button>
+                <button type="button" class="chip" data-filter="medium" aria-pressed="false">medium</button>
+                <button type="button" class="chip" data-filter="low" aria-pressed="false">low</button>
+              <input type="search" id="rift-filter" placeholder="Filter by file, title or wording"
+                aria-label="Filter findings">
+            </div>
+          </section>
+
+          <div class="layout-container" style="padding-top: 1em;">
+            <div class="cards--vuln" id="rift-findings">
+                <div class="card card--vuln card--finding severity--critical" data-snyk-test="critical"
+                  data-severity="critical" data-search="os command injection via markdown image url in todo create exports.create reads req.body.content. if the content matches /\!\[alt text\]\((http.*)\s\&quot;.*/, it takes the greedy capture group &#x60;(http.*)&#x60; as the url. it concatenates that group into &#x60;exec(&#x27;identify &#x27; + url)&#x60; with no sanitization. child_process.exec runs the string through a shell, so metacharacters such as ; | $() and backticks in the url execute arbitrary commands as the server user. for example, &#x60;![alt text](http://a; id &gt; /tmp/x &quot;t&quot;)&#x60; runs &#x60;id&#x60;. the route handler has no validation or escaping, and execfile is not used. i did not check whether authentication middleware is applied where the route is mounted. critical routes/index.js routes/index.js">
+                  <div class="label label--critical">
+                    <span class="label__text">critical severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">12</span>OS command injection via markdown image URL in todo create</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">174</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">168–172</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>exports.create reads req.body.content. If the content matches /\!\[alt text\]\((http.*)\s\&quot;.*/, it takes the greedy capture group &#x60;(http.*)&#x60; as the URL. It concatenates that group into &#x60;exec(&#x27;identify &#x27; + url)&#x60; with no sanitization. child_process.exec runs the string through a shell, so metacharacters such as ; | $() and backticks in the URL execute arbitrary commands as the server user. For example, &#x60;![alt text](http://a; id &gt; /tmp/x &quot;t&quot;)&#x60; runs &#x60;id&#x60;. The route handler has no validation or escaping, and execFile is not used. I did not check whether authentication middleware is applied where the route is mounted.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p class="no-fix-plan">Rift returned no fix plan for this finding.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--critical" data-snyk-test="critical"
+                  data-severity="critical" data-search="server-side code injection via dust @if cond built from req.query.device (about_new) the unauthenticated get /about_new route (app.js:67) passes &#x60;req.query.device&#x60; unchanged into the dust render context (routes/index.js:311-319). views/about_new.dust:4 interpolates &#x60;{device}&#x60; inside the string used by the dustjs-helpers &#x60;@if cond&#x3D;&quot;&#x27;{device}&#x27;&#x3D;&#x3D;&#x27;desktop&#x27;&quot;&#x60;. dustjs-helpers evaluates that string with eval(). the project pins dustjs-linkedin 2.5.0 and dustjs-helpers 1.5.0, and the snyk output in the repo lists npm:dustjs-linkedin:20160819 for this version. in that version dust&#x27;s default html escaping only escapes string values and returns non-string values, such as arrays, unchanged. express 4.12.4 uses qs 2.4.2, so a client can send &#x60;?device[]&#x3D;...&#x60; and get an array. a payload such as &#x60;?device[]&#x3D;desktop&#x27;-require(&#x27;child_process&#x27;).exec(&#x27;...&#x27;)-&#x27;&#x60; closes the string literal and runs attacker-chosen javascript in the node process. that gives remote code execution with no authentication. the repo&#x27;s exploits/dustjs-exploits.sh (dust4 and dust5) contains matching payloads. a plain string value does not work as a payload, because its quote gets escaped, so the array form is required. nothing in the route validates or type-checks the parameter. critical views/about_new.dust routes/index.js">
+                  <div class="label label--critical">
+                    <span class="label__text">critical severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">25</span>Server-side code injection via dust @if cond built from req.query.device (about_new)</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>views/about_new.dust</code>
+                            <span class="locations__lines">4</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">311–319</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>The unauthenticated GET /about_new route (app.js:67) passes &#x60;req.query.device&#x60; unchanged into the Dust render context (routes/index.js:311-319). views/about_new.dust:4 interpolates &#x60;{device}&#x60; inside the string used by the dustjs-helpers &#x60;@if cond&#x3D;&quot;&#x27;{device}&#x27;&#x3D;&#x3D;&#x27;Desktop&#x27;&quot;&#x60;. dustjs-helpers evaluates that string with eval(). The project pins dustjs-linkedin 2.5.0 and dustjs-helpers 1.5.0, and the Snyk output in the repo lists npm:dustjs-linkedin:20160819 for this version. In that version Dust&#x27;s default HTML escaping only escapes string values and returns non-string values, such as arrays, unchanged. Express 4.12.4 uses qs 2.4.2, so a client can send &#x60;?device[]&#x3D;...&#x60; and get an array. A payload such as &#x60;?device[]&#x3D;Desktop&#x27;-require(&#x27;child_process&#x27;).exec(&#x27;...&#x27;)-&#x27;&#x60; closes the string literal and runs attacker-chosen JavaScript in the Node process. That gives remote code execution with no authentication. The repo&#x27;s exploits/dustjs-exploits.sh (dust4 and dust5) contains matching payloads. A plain string value does not work as a payload, because its quote gets escaped, so the array form is required. Nothing in the route validates or type-checks the parameter.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p class="no-fix-plan">Rift returned no fix plan for this finding.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--high" data-snyk-test="high"
+                  data-severity="high" data-search="nosql operator injection in login password (auth bypass) with plaintext password comparison loginhandler passes req.body.password unmodified into the mongo query user.find({username, password}). app.js enables bodyparser.json(), so the body can carry an object instead of a string. an attacker can send {&quot;username&quot;:&quot;admin@snyk.io&quot;,&quot;password&quot;:{&quot;$ne&quot;:null}} (or {&quot;$gt&quot;:&quot;&quot;}). mongoose&#x27;s string schema type for password still accepts query operators such as $ne and $gt, so the query matches the user and sets session.loggedin &#x3D; 1. validator.isemail checks only the username, not the password. the attacker needs a valid csrf token and session cookie, but both come from get /login. the username is a known seeded value (admin@snyk.io in mongoose-db.js). passwords are also stored and compared in plaintext. the other points in the description (500 on a non-string username, no rate limiting) are secondary. high routes/index.js app.js">
+                  <div class="label label--high">
+                    <span class="label__text">high severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">1</span>NoSQL operator injection in login password (auth bypass) with plaintext password comparison</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">50–65</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>app.js</code>
+                            <span class="locations__lines">48–49</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>loginHandler passes req.body.password unmodified into the Mongo query User.find({username, password}). app.js enables bodyParser.json(), so the body can carry an object instead of a string. An attacker can send {&quot;username&quot;:&quot;admin@snyk.io&quot;,&quot;password&quot;:{&quot;$ne&quot;:null}} (or {&quot;$gt&quot;:&quot;&quot;}). Mongoose&#x27;s String schema type for password still accepts query operators such as $ne and $gt, so the query matches the user and sets session.loggedIn &#x3D; 1. validator.isEmail checks only the username, not the password. The attacker needs a valid CSRF token and session cookie, but both come from GET /login. The username is a known seeded value (admin@snyk.io in mongoose-db.js). Passwords are also stored and compared in plaintext. The other points in the description (500 on a non-string username, no rate limiting) are secondary.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Require typeof req.body.password &#x3D;&#x3D;&#x3D; &#x27;[REDACTED POTENTIAL SECRET]&#x27; and typeof req.body.username &#x3D;&#x3D;&#x3D; &#x27;[REDACTED POTENTIAL SECRET]&#x27; before querying. Better, look the user up by username only, then verify the password with a salted hash such as bcrypt or argon2. Cast inputs with String(), or use mongo-sanitize or express-mongo-sanitize. Add rate limiting.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--high" data-snyk-test="high"
+                  data-severity="high" data-search="path traversal and directory listing via vulnerable st@0.2.4 serving ./public app.js line 74 mounts the &#x60;st&#x60; static-file middleware with &#x60;st({ path: &#x27;./public&#x27;, url: &#x27;/public&#x27; })&#x60;. it sets no options, so st&#x27;s default directory listing and dotfile behavior stay on. package.json line 45 pins &#x60;st&#x60; to exactly 0.2.4. that version has the known directory traversal flaw cve-2014-3744 (snyk npm:st:20140206), fixed in 0.2.5. the flaw is that st does not safely resolve url-encoded dot segments (%2e%2e) in the request path. the attacker controls the request url, and the static middleware is reachable without authentication. a request such as /public/%2e%2e/%2e%2e/etc/passwd can therefore read files outside ./public that the node process can read. the directory-listing part of the claim is also valid, because no &#x60;index:false&#x60; option is set. the claim that the relative &#x27;./public&#x27; path depends on the working directory is a minor robustness point, not a vulnerability. the claim of an &#x27;open-redirect style&#x27; issue is unsupported, and i have discounted it. high app.js package.json">
+                  <div class="label label--high">
+                    <span class="label__text">high severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">3</span>Path traversal and directory listing via vulnerable st@0.2.4 serving ./public</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>app.js</code>
+                            <span class="locations__lines">74</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>package.json</code>
+                            <span class="locations__lines">45</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>app.js line 74 mounts the &#x60;st&#x60; static-file middleware with &#x60;st({ path: &#x27;./public&#x27;, url: &#x27;/public&#x27; })&#x60;. It sets no options, so st&#x27;s default directory listing and dotfile behavior stay on. package.json line 45 pins &#x60;st&#x60; to exactly 0.2.4. That version has the known directory traversal flaw CVE-2014-3744 (Snyk npm:st:20140206), fixed in 0.2.5. The flaw is that st does not safely resolve URL-encoded dot segments (%2e%2e) in the request path. The attacker controls the request URL, and the static middleware is reachable without authentication. A request such as /public/%2e%2e/%2e%2e/etc/passwd can therefore read files outside ./public that the Node process can read. The directory-listing part of the claim is also valid, because no &#x60;index:false&#x60; option is set. The claim that the relative &#x27;./public&#x27; path depends on the working directory is a minor robustness point, not a vulnerability. The claim of an &#x27;open-redirect style&#x27; issue is unsupported, and I have discounted it.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Upgrade st to 0.2.5 or later, preferably the latest release. Alternatively, replace it with express.static. Pass &#x60;index: false&#x60; and &#x60;dot: false&#x60; to st if directory listing and dotfile access are not wanted. Resolve the static root with an absolute path, for example path.join(__dirname, &#x27;public&#x27;).</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--high" data-snyk-test="high"
+                  data-severity="high" data-search="stored xss via unescaped marked() output of todo content views/index.ejs:20 renders &#x60;&lt;%- marked(new string(todo.content)) %&gt;&#x60; without escaping. the todo content is attacker-controlled. it is stored from req.body.content in /create (routes/index.js:168-188) and /update (routes/index.js:234), and from uploaded file lines in /import (routes/index.js:298-301). i found no authentication or sanitization on these routes. the only defense is the deprecated &#x60;marked.setoptions({ sanitize: true })&#x60; in app.js:77. the project&#x27;s dependency scan lists marked@0.3.5, and that version has known bypasses of &#x60;sanitize: true&#x60;. one example is entity-encoded &#x60;javascript&amp;#58;...&#x60; link targets (npm:marked:20150520, 20170815), and the repo even ships an exploit for it at exploits/marked-exploit.sh. a crafted markdown link such as &#x60;[x](javascript&amp;#58;alert(1))&#x60; is stored, then rendered into an &#x60;&lt;a&gt;&#x60; on the home page for every visitor. the script runs when the link is clicked. csrf-token absence on the forms is a separate matter and is not part of this verdict. high views/index.ejs app.js routes/index.js routes/index.js routes/index.js">
+                  <div class="label label--high">
+                    <span class="label__text">high severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">14</span>Stored XSS via unescaped marked() output of todo content</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>views/index.ejs</code>
+                            <span class="locations__lines">20</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>app.js</code>
+                            <span class="locations__lines">77</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">185–188</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">234</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">298–301</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>views/index.ejs:20 renders &#x60;&lt;%- marked(new String(todo.content)) %&gt;&#x60; without escaping. The todo content is attacker-controlled. It is stored from req.body.content in /create (routes/index.js:168-188) and /update (routes/index.js:234), and from uploaded file lines in /import (routes/index.js:298-301). I found no authentication or sanitization on these routes. The only defense is the deprecated &#x60;marked.setOptions({ sanitize: true })&#x60; in app.js:77. The project&#x27;s dependency scan lists marked@0.3.5, and that version has known bypasses of &#x60;sanitize: true&#x60;. One example is entity-encoded &#x60;javascript&amp;#58;...&#x60; link targets (npm:marked:20150520, 20170815), and the repo even ships an exploit for it at exploits/marked-exploit.sh. A crafted markdown link such as &#x60;[x](javascript&amp;#58;alert(1))&#x60; is stored, then rendered into an &#x60;&lt;a&gt;&#x60; on the home page for every visitor. The script runs when the link is clicked. CSRF-token absence on the forms is a separate matter and is not part of this verdict.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Escape the content with &#x60;&lt;%&#x3D; %&gt;&#x60;, or render markdown and then pass the HTML through a maintained sanitizer such as DOMPurify or sanitize-html. Upgrade marked to a current version and stop relying on the &#x60;sanitize&#x60; option. Require authentication on the create, update and import routes. Add a Content Security Policy.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--high" data-snyk-test="high"
+                  data-severity="high" data-search="express-fileupload 0.0.5 registered globally with no limits (dos, prototype pollution) app.js line 50 registers fileupload() globally with no options. there is no limits.filesize, no abortonlimit, no safefilenames and no usetempfiles. it runs before csurf (line 51), so every request, including unauthenticated ones, has its multipart body parsed before any csrf check. with no size limit, express-fileupload buffers uploaded files in memory by default, so a client can send very large multipart bodies and exhaust memory. package.json pins express-fileupload to 0.0.5, which is vulnerable to cve-2020-7699 (prototype pollution through crafted multipart field names). the version is affected by that advisory, and the parser is reachable without authentication. the candidate&#x27;s claim about unsafe file name handling for mv is weaker. that depends on how application routes call mv, and the cited files don&#x27;t show it. the dos from missing limits and the vulnerable parser version are well supported. high app.js package.json">
+                  <div class="label label--high">
+                    <span class="label__text">high severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">16</span>express-fileupload 0.0.5 registered globally with no limits (DoS, prototype pollution)</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>app.js</code>
+                            <span class="locations__lines">50</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>package.json</code>
+                            <span class="locations__lines">28</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>app.js line 50 registers fileUpload() globally with no options. There is no limits.fileSize, no abortOnLimit, no safeFileNames and no useTempFiles. It runs before csurf (line 51), so every request, including unauthenticated ones, has its multipart body parsed before any CSRF check. With no size limit, express-fileupload buffers uploaded files in memory by default, so a client can send very large multipart bodies and exhaust memory. package.json pins express-fileupload to 0.0.5, which is vulnerable to CVE-2020-7699 (prototype pollution through crafted multipart field names). The version is affected by that advisory, and the parser is reachable without authentication. The candidate&#x27;s claim about unsafe file name handling for mv is weaker. That depends on how application routes call mv, and the cited files don&#x27;t show it. The DoS from missing limits and the vulnerable parser version are well supported.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p class="no-fix-plan">Rift returned no fix plan for this finding.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--high" data-snyk-test="high"
+                  data-severity="high" data-search="zip-slip: unauthenticated upload extracted with admzip.extractallto (adm-zip 0.4.7) with overwrite post /import (app.js:66) has no authentication middleware. the handler in routes/index.js takes the uploaded req.files.importfile and runs file-type on it, which checks magic bytes only. if the result is a zip, it calls admzip(importfile.data).extractallto(&#x27;/tmp/extracted_files&#x27;, true). package.json pins adm-zip at 0.4.7. that version does not check that entry names stay inside the target directory; this is the zip slip bug, fixed in 0.4.11. the attacker controls the entry names, so an entry such as ../../app/routes/index.js resolves outside /tmp/extracted_files. the overwrite&#x3D;true flag lets it replace existing files. an anonymous attacker can therefore write or overwrite any file the application user can write, such as application code, templates or authorized_keys, which can lead to remote code execution. the handler also sets no limit on archive size, entry count or uncompressed size, so a zip bomb is possible. the extraction directory is fixed and shared by all requests. high routes/index.js routes/index.js app.js package.json">
+                  <div class="label label--high">
+                    <span class="label__text">high severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">21</span>Zip-slip: unauthenticated upload extracted with AdmZip.extractAllTo (adm-zip 0.4.7) with overwrite</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">267–270</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">260–262</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>app.js</code>
+                            <span class="locations__lines">66</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>package.json</code>
+                            <span class="locations__lines">18</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>POST /import (app.js:66) has no authentication middleware. The handler in routes/index.js takes the uploaded req.files.importFile and runs file-type on it, which checks magic bytes only. If the result is a zip, it calls AdmZip(importFile.data).extractAllTo(&#x27;/tmp/extracted_files&#x27;, true). package.json pins adm-zip at 0.4.7. That version does not check that entry names stay inside the target directory; this is the Zip Slip bug, fixed in 0.4.11. The attacker controls the entry names, so an entry such as ../../app/routes/index.js resolves outside /tmp/extracted_files. The overwrite&#x3D;true flag lets it replace existing files. An anonymous attacker can therefore write or overwrite any file the application user can write, such as application code, templates or authorized_keys, which can lead to remote code execution. The handler also sets no limit on archive size, entry count or uncompressed size, so a zip bomb is possible. The extraction directory is fixed and shared by all requests.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Upgrade adm-zip to a current release (at least 0.4.11). Before extracting, iterate over the entries and reject any whose resolved path is not inside the extraction directory. Require authentication on /import. Enforce limits on upload size, entry count and total uncompressed size. Extract into a fresh per-request temporary directory.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--high" data-snyk-test="high"
+                  data-severity="high" data-search="prototype pollution via _.merge of user-controlled chat message enables privilege escalation to admin delete the chat.add handler passes the attacker-controlled req.body.message to lodash &#x60;_.merge&#x60;. the app pins lodash 4.17.4 in package.json, and that version is vulnerable to prototype pollution through &#x60;__proto__&#x60; and &#x60;constructor.prototype&#x60; keys. app.js uses &#x60;bodyparser.json()&#x60;, and &#x60;json.parse&#x60; creates &#x60;__proto__&#x60; as an own key, so the payload reaches merge intact. the hardcoded &#x60;user&#x60;/&#x60;[redacted potential secret]&#x60; account is enough to authenticate. that user can send &#x60;{&quot;auth&quot;:{&quot;name&quot;:&quot;user&quot;,&quot;password&quot;:&quot;[redacted potential secret]&quot;},&quot;message&quot;:{&quot;__proto__&quot;:{&quot;candelete&quot;:true}}}&#x60;. this sets &#x60;object.prototype.candelete &#x3D; true&#x60; for the whole process. the &#x60;user&#x60; object returned by &#x60;finduser&#x60; has no own &#x60;candelete&#x60;, so it inherits &#x60;true&#x60;. the &#x60;!user.candelete&#x60; check in chat.delete then passes, and the regular user can delete any message, which is an admin-only action. the pollution also affects the whole process, so it can cause denial of service or enable other gadgets. high routes/index.js routes/index.js routes/index.js">
+                  <div class="label label--high">
+                    <span class="label__text">high severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">23</span>Prototype pollution via _.merge of user-controlled chat message enables privilege escalation to admin delete</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">360–364</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">372–375</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">326–331</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>The chat.add handler passes the attacker-controlled req.body.message to lodash &#x60;_.merge&#x60;. The app pins lodash 4.17.4 in package.json, and that version is vulnerable to prototype pollution through &#x60;__proto__&#x60; and &#x60;constructor.prototype&#x60; keys. app.js uses &#x60;bodyParser.json()&#x60;, and &#x60;JSON.parse&#x60; creates &#x60;__proto__&#x60; as an own key, so the payload reaches merge intact. The hardcoded &#x60;user&#x60;/&#x60;[REDACTED POTENTIAL SECRET]&#x60; account is enough to authenticate. That user can send &#x60;{&quot;auth&quot;:{&quot;name&quot;:&quot;user&quot;,&quot;password&quot;:&quot;[REDACTED POTENTIAL SECRET]&quot;},&quot;message&quot;:{&quot;__proto__&quot;:{&quot;canDelete&quot;:true}}}&#x60;. This sets &#x60;Object.prototype.canDelete &#x3D; true&#x60; for the whole process. The &#x60;user&#x60; object returned by &#x60;findUser&#x60; has no own &#x60;canDelete&#x60;, so it inherits &#x60;true&#x60;. The &#x60;!user.canDelete&#x60; check in chat.delete then passes, and the regular user can delete any message, which is an admin-only action. The pollution also affects the whole process, so it can cause denial of service or enable other gadgets.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p class="no-fix-plan">Rift returned no fix plan for this finding.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--high" data-snyk-test="high"
+                  data-severity="high" data-search="hardcoded default admin credentials seeded into db in plaintext on startup, mongoose-db.js looks for a user named admin@snyk.io. if none exists, it creates one with the hardcoded password &#x27;supersecretpassword&#x27;. the user schema stores the password as a plain string and the code never hashes it. the same credentials appear in the public readme and exploit scripts. anyone who reads the source can log in as admin on a default deployment. anyone who gains read access to the database sees the password directly. line 49 also logs the queried user documents, including the password field, to the console. high mongoose-db.js mongoose-db.js mongoose-db.js">
+                  <div class="label label--high">
+                    <span class="label__text">high severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">24</span>Hardcoded default admin credentials seeded into DB in plaintext</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>mongoose-db.js</code>
+                            <span class="locations__lines">52</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>mongoose-db.js</code>
+                            <span class="locations__lines">47–58</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>mongoose-db.js</code>
+                            <span class="locations__lines">12–15</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>On startup, mongoose-db.js looks for a user named admin@snyk.io. If none exists, it creates one with the hardcoded password &#x27;SuperSecretPassword&#x27;. The User schema stores the password as a plain String and the code never hashes it. The same credentials appear in the public README and exploit scripts. Anyone who reads the source can log in as admin on a default deployment. Anyone who gains read access to the database sees the password directly. Line 49 also logs the queried user documents, including the password field, to the console.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Remove the hardcoded seed password. Read the initial admin password from an environment variable or secret store, or generate a random one and force a change on first login. Hash passwords with bcrypt or argon2 before storing them. Stop logging user documents.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="full cfenv config (including service credentials) and mongo uri logged at startup, mongoose-db.js writes sensitive data to stdout/logs. line 21 logs json.stringify(cfenv.getappenv()), which includes the full cloud foundry environment and the bound service credentials, such as the mongo uri with its user and password. line 43 logs the final mongo uri, which can come from getserviceurl, mongolab_uri or mongodb_uri and can embed credentials. line 49 logs the queried admin user documents, which include the plaintext password field. anyone with access to the application logs can read these secrets. medium mongoose-db.js mongoose-db.js mongoose-db.js">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">2</span>Full cfenv config (including service credentials) and Mongo URI logged</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>mongoose-db.js</code>
+                            <span class="locations__lines">21</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>mongoose-db.js</code>
+                            <span class="locations__lines">43</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>mongoose-db.js</code>
+                            <span class="locations__lines">49</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>At startup, mongoose-db.js writes sensitive data to stdout/logs. Line 21 logs JSON.stringify(cfenv.getAppEnv()), which includes the full Cloud Foundry environment and the bound service credentials, such as the Mongo URI with its user and password. Line 43 logs the final Mongo URI, which can come from getServiceURL, MONGOLAB_URI or MONGODB_URI and can embed credentials. Line 49 logs the queried admin user documents, which include the plaintext password field. Anyone with access to the application logs can read these secrets.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Remove these console.log calls. If logging is needed, redact credentials from the URI and never log user records or password fields. Store only hashed passwords.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="todo create/update/destroy/import routes lack authentication and authorization checks in app.js lines 62-66, the routes post /create, get /destroy/:id, get /edit/:id, post /update/:id and post /import are registered without routes.isloggedin. the /admin and /account_details routes do use that middleware. the handlers in routes/index.js never check req.session.loggedin or any ownership. todo.findbyid(req.params.id) is followed directly by todo.remove() or todo.save(). todos have no owner field. any anonymous visitor can therefore create, modify, delete or bulk-import todos. the only global protection is csurf, which an anonymous user satisfies by loading the public page to get a session and token. get /destroy/:id is a state-changing get, and csurf ignores get requests, so it needs no token at all. impact is limited to integrity and availability of todo data, which is why severity is medium and not higher. medium routes/index.js routes/index.js routes/index.js routes/index.js app.js">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">5</span>Todo create/update/destroy/import routes lack authentication and authorization checks</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">203–214</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">231–242</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">165–201</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">254–309</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>app.js</code>
+                            <span class="locations__lines">62–66</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>In app.js lines 62-66, the routes POST /create, GET /destroy/:id, GET /edit/:id, POST /update/:id and POST /import are registered without routes.isLoggedIn. The /admin and /account_details routes do use that middleware. The handlers in routes/index.js never check req.session.loggedIn or any ownership. Todo.findById(req.params.id) is followed directly by todo.remove() or todo.save(). Todos have no owner field. Any anonymous visitor can therefore create, modify, delete or bulk-import todos. The only global protection is csurf, which an anonymous user satisfies by loading the public page to get a session and token. GET /destroy/:id is a state-changing GET, and csurf ignores GET requests, so it needs no token at all. Impact is limited to integrity and availability of todo data, which is why severity is medium and not higher.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Add routes.isLoggedIn (or a role check) to /create, /destroy/:id, /edit/:id, /update/:id and /import in app.js. Change destroy to a POST or DELETE request so it is covered by CSRF protection. If todos should be per-user, add an owner field to the Todo model and verify it in the destroy and update handlers.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="unauthenticated post /users lets the client set the role (privilege escalation / missing authorization) post /users, mounted in app.js line 71, has no authentication or authorization middleware. the &#x60;routes.isloggedin&#x60; guard used on other routes is not applied. the handler copies &#x60;req.body.name&#x60;, &#x60;req.body.address&#x60; and &#x60;req.body.role&#x60; straight into a new object and persists it with &#x60;repo.save&#x60;. the users entity defines &#x60;role&#x60; as a plain varchar, and nothing validates it or restricts it to an allow-list. any anonymous client can therefore create a user record with &#x60;role: &quot;admin&quot;&#x60;. the &#x60;csurf&#x60; middleware does not prevent this, because an attacker can fetch a session and csrf token like any other client. body fields are also passed to typeorm without type checks. two limits on impact: the fields are assigned explicitly rather than by spreading the whole body, and no code in this repository currently reads &#x60;role&#x60; to make an access decision. the risk is therefore forged admin-role records, and real privilege escalation if &#x60;role&#x60; is consumed elsewhere. medium routes/users.js entity/users.js app.js">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">6</span>Unauthenticated POST /users lets the client set the role (privilege escalation / missing authorization)</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>routes/users.js</code>
+                            <span class="locations__lines">26–36</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>entity/Users.js</code>
+                            <span class="locations__lines">15–17</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>app.js</code>
+                            <span class="locations__lines">71</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>POST /users, mounted in app.js line 71, has no authentication or authorization middleware. The &#x60;routes.isLoggedIn&#x60; guard used on other routes is not applied. The handler copies &#x60;req.body.name&#x60;, &#x60;req.body.address&#x60; and &#x60;req.body.role&#x60; straight into a new object and persists it with &#x60;repo.save&#x60;. The Users entity defines &#x60;role&#x60; as a plain varchar, and nothing validates it or restricts it to an allow-list. Any anonymous client can therefore create a user record with &#x60;role: &quot;admin&quot;&#x60;. The &#x60;csurf&#x60; middleware does not prevent this, because an attacker can fetch a session and CSRF token like any other client. Body fields are also passed to TypeORM without type checks. Two limits on impact: the fields are assigned explicitly rather than by spreading the whole body, and no code in this repository currently reads &#x60;role&#x60; to make an access decision. The risk is therefore forged admin-role records, and real privilege escalation if &#x60;role&#x60; is consumed elsewhere.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p class="no-fix-plan">Rift returned no fix plan for this finding.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="import: unvalidated csv fields drive moment.locale/format; global locale mutation and unauthenticated bulk db writes post /import (app.js:66) has no authentication middleware. the handler splits the uploaded file on newlines and commas. it passes the attacker-controlled parts[2] to the process-global moment.locale() and parts[3] to d.format(), and parts[1] to moment(). it does no validation, allow-listing or length checks. moment.locale() mutates process-wide state, so one upload changes date formatting for all users. the app pins moment 2.15.1, where a crafted locale name is also used in a require() of a locale file path. format strings and date strings are attacker-controlled input to a version with known redos issues. every non-blank line creates a todo document, and the code enforces no limit on line count, line size or file size. an anonymous user can therefore flood mongodb and block the event loop. the impact is mainly availability and integrity (global state), which is why severity is medium. two details in the candidate are wrong or secondary. the foreach save callback calling next(err) after res.redirect is a robustness bug. a missing importfile field makes importfile.data throw a typeerror, which express catches. the stored-xss point is speculative here and is not part of this verdict. medium routes/index.js routes/index.js routes/index.js">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">8</span>Import: unvalidated CSV fields drive moment.locale/format; global locale mutation and unauthenticated bulk DB writes</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">286–296</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">281–306</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">254–262</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>POST /import (app.js:66) has no authentication middleware. The handler splits the uploaded file on newlines and commas. It passes the attacker-controlled parts[2] to the process-global moment.locale() and parts[3] to d.format(), and parts[1] to moment(). It does no validation, allow-listing or length checks. moment.locale() mutates process-wide state, so one upload changes date formatting for all users. The app pins moment 2.15.1, where a crafted locale name is also used in a require() of a locale file path. Format strings and date strings are attacker-controlled input to a version with known ReDoS issues. Every non-blank line creates a Todo document, and the code enforces no limit on line count, line size or file size. An anonymous user can therefore flood MongoDB and block the event loop. The impact is mainly availability and integrity (global state), which is why severity is medium. Two details in the candidate are wrong or secondary. The forEach save callback calling next(err) after res.redirect is a robustness bug. A missing importFile field makes importFile.data throw a TypeError, which Express catches. The stored-XSS point is speculative here and is not part of this verdict.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Require authentication (routes.isLoggedIn) on /import. Allow-list locales and format strings. Use a per-instance locale, moment(when).locale(x), instead of the global moment.locale(). Parse dates in strict mode with an explicit format. Upgrade moment to 2.29.4 or later. Set a file size limit in express-fileupload and cap the number of lines and the length of each line. Check that req.files.importFile exists. Send the response only after all saves finish.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="hardcoded plaintext credentials and body-based authentication for chat api the chat api authenticates against an in-source &#x60;users&#x60; array. the &#x60;user&#x60; account has the hardcoded plaintext password &#x60;pwd&#x60; (routes/index.js:328). credentials are compared in plaintext with &#x60;&#x3D;&#x3D;&#x3D;&#x60; on every request, taken from &#x60;req.body.auth&#x60; (&#x60;finduser&#x60;, lines 336-340). there is no session, hashing, rate limiting or type validation. anyone who reads the source, which is public, has a valid account. that account can call &#x60;chat.add&#x60; and so reach the &#x60;_.merge&#x60; of attacker-controlled &#x60;req.body.message&#x60; (line 360). the admin password comes from &#x60;math.random().tostring(32)&#x60; (line 330), which is not a cryptographically secure source. nothing in the code exposes its outputs, so guessing it is only theoretical. the hardcoded &#x60;user&#x60; account is the real weakness. the comment says the account is intentionally known, which limits severity. the account can only post messages, and delete requires &#x60;candelete&#x60;, which only the admin has. medium routes/index.js routes/index.js routes/index.js">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">9</span>Hardcoded plaintext credentials and body-based authentication for chat API</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">326–340</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">348–353</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">370–375</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>The chat API authenticates against an in-source &#x60;users&#x60; array. The &#x60;user&#x60; account has the hardcoded plaintext password &#x60;pwd&#x60; (routes/index.js:328). Credentials are compared in plaintext with &#x60;&#x3D;&#x3D;&#x3D;&#x60; on every request, taken from &#x60;req.body.auth&#x60; (&#x60;findUser&#x60;, lines 336-340). There is no session, hashing, rate limiting or type validation. Anyone who reads the source, which is public, has a valid account. That account can call &#x60;chat.add&#x60; and so reach the &#x60;_.merge&#x60; of attacker-controlled &#x60;req.body.message&#x60; (line 360). The admin password comes from &#x60;Math.random().toString(32)&#x60; (line 330), which is not a cryptographically secure source. Nothing in the code exposes its outputs, so guessing it is only theoretical. The hardcoded &#x60;user&#x60; account is the real weakness. The comment says the account is intentionally known, which limits severity. The account can only post messages, and delete requires &#x60;canDelete&#x60;, which only the admin has.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p class="no-fix-plan">Rift returned no fix plan for this finding.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="docker-compose publishes unauthenticated mongodb and root-password mysql on all host interfaces docker-compose.yml publishes mongodb (27017) and mysql (3306) to all host interfaces. the &#x60;mongo:3&#x60; service has no authentication configuration, so anyone who can reach the host can read, modify or delete its data. the &#x60;mysql:5&#x60; service sets &#x60;mysql_root_password&#x60; to the trivial, committed value &quot;root&quot; (line 24), so anyone who can reach port 3306 can log in as root. both images are old and end-of-life. port 9229 is also published (line 10), but the candidate&#x27;s claim that it gives rce through the node inspector is not supported. &#x60;package.json&#x60; starts the app with &#x60;node app.js&#x60; and no &#x60;--inspect&#x60; flag, and the dockerfile only declares &#x60;expose 9229&#x60;. no debugger appears to listen on that port, so i dropped that part of the claim. the repository is a deliberately vulnerable demo app, which limits real-world impact, but the exposure of the two databases is real. medium docker-compose.yml docker-compose.yml">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">10</span>docker-compose publishes unauthenticated MongoDB and root-password MySQL on all host interfaces</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>docker-compose.yml</code>
+                            <span class="locations__lines">17–19</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>docker-compose.yml</code>
+                            <span class="locations__lines">22–27</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>docker-compose.yml publishes MongoDB (27017) and MySQL (3306) to all host interfaces. The &#x60;mongo:3&#x60; service has no authentication configuration, so anyone who can reach the host can read, modify or delete its data. The &#x60;mysql:5&#x60; service sets &#x60;MYSQL_ROOT_PASSWORD&#x60; to the trivial, committed value &quot;root&quot; (line 24), so anyone who can reach port 3306 can log in as root. Both images are old and end-of-life. Port 9229 is also published (line 10), but the candidate&#x27;s claim that it gives RCE through the Node inspector is not supported. &#x60;package.json&#x60; starts the app with &#x60;node app.js&#x60; and no &#x60;--inspect&#x60; flag, and the Dockerfile only declares &#x60;EXPOSE 9229&#x60;. No debugger appears to listen on that port, so I dropped that part of the claim. The repository is a deliberately vulnerable demo app, which limits real-world impact, but the exposure of the two databases is real.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Bind the database ports to loopback (&#x60;127.0.0.1:27017:27017&#x60;, &#x60;127.0.0.1:3306:3306&#x60;) or remove the &#x60;ports&#x60; mappings so only the compose network can reach them. Enable MongoDB authentication and read the MySQL root password from a secret or environment file. Upgrade to supported image versions. Remove the 9229 mapping unless the debugger is deliberately enabled, and if it is, bind it to loopback only.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="open redirect via redirectpage after login get /login (&#x60;exports.login&#x60;) passes &#x60;req.query.redirectpage&#x60; to views/admin.ejs. that view writes it unescaped (&#x60;&lt;%- %&gt;&#x60;) into a hidden &#x60;redirectpage&#x60; form field. on a successful post login, &#x60;loginhandler&#x60; reads &#x60;req.body.redirectpage&#x60; and passes it to &#x60;adminloginsuccess&#x60;. that function calls &#x60;res.redirect(redirectpage)&#x60; with no allow-list, no check for a relative path, and no same-origin check. an attacker can send a victim a link such as /login?redirectpage&#x3D;https://evil.example. after the victim logs in with valid credentials, the app redirects them to the attacker&#x27;s site. that site can imitate the application, for example to ask for credentials again or to collect other data. protocol-relative targets (&#x60;//evil.example&#x60;) also work. express&#x27;s &#x60;res.redirect&#x60; only sets the location header, so a &#x60;javascript:&#x60; url would not execute from a redirect. the practical impact is limited to external redirects. &#x60;onloginsuccesshook&#x60; contains the same unvalidated redirect, but nothing in this file calls it. /service/adminservice.js has a similar redirect. medium routes/index.js routes/index.js routes/index.js views/admin.ejs routes/index.js">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">11</span>Open redirect via redirectPage after login</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">73–74</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">54–57</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">80–86</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>views/admin.ejs</code>
+                            <span class="locations__lines">17</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">28–29</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>GET /login (&#x60;exports.login&#x60;) passes &#x60;req.query.redirectPage&#x60; to views/admin.ejs. That view writes it unescaped (&#x60;&lt;%- %&gt;&#x60;) into a hidden &#x60;redirectPage&#x60; form field. On a successful POST login, &#x60;loginHandler&#x60; reads &#x60;req.body.redirectPage&#x60; and passes it to &#x60;adminLoginSuccess&#x60;. That function calls &#x60;res.redirect(redirectPage)&#x60; with no allow-list, no check for a relative path, and no same-origin check. An attacker can send a victim a link such as /login?redirectPage&#x3D;https://evil.example. After the victim logs in with valid credentials, the app redirects them to the attacker&#x27;s site. That site can imitate the application, for example to ask for credentials again or to collect other data. Protocol-relative targets (&#x60;//evil.example&#x60;) also work. Express&#x27;s &#x60;res.redirect&#x60; only sets the Location header, so a &#x60;javascript:&#x60; URL would not execute from a redirect. The practical impact is limited to external redirects. &#x60;onLoginSuccessHook&#x60; contains the same unvalidated redirect, but nothing in this file calls it. /service/adminService.js has a similar redirect.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Only accept same-origin relative paths. The value must start with a single &#x27;/&#x27; and must not start with &#x27;//&#x27; or &#x27;/\\&#x27;. Alternatively, map the value to a fixed allow-list of internal destinations. Fall back to &#x27;/admin&#x27; for anything else. Also HTML-escape the value in the view by using &#x60;&lt;%&#x3D; %&gt;&#x60; instead of &#x60;&lt;%- %&gt;&#x60;.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="kubernetes manifests lack hardening: root containers, unpinned images, inspector port declared, unauthenticated mongodb the manifests set no securitycontext on either workload, so the containers use the image&#x27;s default user (root unless the image sets otherwise). privilege escalation is not disabled and the root filesystem stays writable. both containers have &#x60;resources: {}&#x60;, so they have no limits. goof-deployment.yaml uses the mutable tag &#x60;snykschmidtty/goof:latest&#x60;. it also declares containerport 9229, the conventional node inspector port. no service exposes that port, and whether the inspector is enabled depends on the image, which i did not inspect. goof-mongo-deployment.yaml uses the unpinned &#x60;mongo&#x60; image, which resolves to latest. it sets no authentication or credentials, and the goof-mongo service exposes port 27017 inside the cluster. no networkpolicy exists in the reviewed files, so any pod that can reach the cluster network can read or modify the database. this is cluster-internal exposure, so the impact is limited to an attacker who has already compromised a pod. the 9229 and root-user points are weaker than the others because of the caveats above. medium goof-mongo-deployment.yaml goof-deployment.yaml">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">13</span>Kubernetes manifests lack hardening: root containers, unpinned images, inspector port declared, unauthenticated MongoDB</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>goof-mongo-deployment.yaml</code>
+                            <span class="locations__lines">29–35</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>goof-deployment.yaml</code>
+                            <span class="locations__lines">17–27</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>The manifests set no securityContext on either workload, so the containers use the image&#x27;s default user (root unless the image sets otherwise). Privilege escalation is not disabled and the root filesystem stays writable. Both containers have &#x60;resources: {}&#x60;, so they have no limits. goof-deployment.yaml uses the mutable tag &#x60;snykschmidtty/goof:latest&#x60;. It also declares containerPort 9229, the conventional Node inspector port. No Service exposes that port, and whether the inspector is enabled depends on the image, which I did not inspect. goof-mongo-deployment.yaml uses the unpinned &#x60;mongo&#x60; image, which resolves to latest. It sets no authentication or credentials, and the goof-mongo Service exposes port 27017 inside the cluster. No NetworkPolicy exists in the reviewed files, so any pod that can reach the cluster network can read or modify the database. This is cluster-internal exposure, so the impact is limited to an attacker who has already compromised a pod. The 9229 and root-user points are weaker than the others because of the caveats above.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Pin images by version or digest. Add securityContext (runAsNonRoot, allowPrivilegeEscalation: false, readOnlyRootFilesystem, drop all capabilities). Set resource requests and limits. Enable MongoDB authentication with credentials from a Secret. Add NetworkPolicies so only the goof pods can reach mongo on 27017. Remove the 9229 port declaration and do not run the inspector in deployed images.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="missing authentication on get /users exposes user records (hardcoded id) get /users is mounted in app.js with no authentication or authorization middleware. other sensitive routes in the same file use routes.isloggedin, but this one does not. the handler in routes/users.js calls repo.find({ id: 1 }) with a hardcoded id, not an identity taken from the session. it returns the full user entity as json, which includes name, address and role. the code comment says auth was meant to be added later. any unauthenticated client can therefore read that user&#x27;s data. the find-options and prototype-pollution concern in the candidate is speculative. the object passed to find is a constant, and nothing in this route lets an attacker influence it. it is not a separate exploitable issue. the confirmed weakness is the missing authentication and authorization on a route that returns personal data. medium routes/users.js app.js">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">15</span>Missing authentication on GET /users exposes user records (hardcoded id)</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>routes/users.js</code>
+                            <span class="locations__lines">8–22</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>app.js</code>
+                            <span class="locations__lines">71</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>GET /users is mounted in app.js with no authentication or authorization middleware. Other sensitive routes in the same file use routes.isLoggedIn, but this one does not. The handler in routes/users.js calls repo.find({ id: 1 }) with a hardcoded id, not an identity taken from the session. It returns the full user entity as JSON, which includes name, address and role. The code comment says auth was meant to be added later. Any unauthenticated client can therefore read that user&#x27;s data. The find-options and prototype-pollution concern in the candidate is speculative. The object passed to find is a constant, and nothing in this route lets an attacker influence it. It is not a separate exploitable issue. The confirmed weakness is the missing authentication and authorization on a route that returns personal data.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p class="no-fix-plan">Rift returned no fix plan for this finding.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="use of outdated dependencies with known vulnerabilities package.json pins many dependencies to old releases that have publicly known cves. examples: express 4.12.4, body-parser 1.9.0, ejs 1.0.0 (known rce and xss issues), lodash 4.17.4 (prototype pollution), moment 2.15.1 (redos), mongoose 4.2.4, adm-zip 0.4.7 (zip slip), marked 0.3.5, st 0.2.4, dustjs-linkedin 2.5.0, npmconf 0.0.24, consolidate 0.14.5, errorhandler 1.2.0 and express-fileupload 0.0.5. method-override and morgan use the floating &#x27;latest&#x27; tag. that tag is not itself vulnerable, but it makes builds non-reproducible and unpinned. i confirmed only the manifest contents. i did not confirm whether the application&#x27;s code paths reach each vulnerable function, so real exposure varies by package. the project describes itself as &#x27;a vulnerable todo demo application&#x27;, so the pinning looks deliberate. it is still a real weakness in the code as submitted. medium package.json">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">17</span>Use of outdated dependencies with known vulnerabilities</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>package.json</code>
+                            <span class="locations__lines">17–50</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>package.json pins many dependencies to old releases that have publicly known CVEs. Examples: express 4.12.4, body-parser 1.9.0, ejs 1.0.0 (known RCE and XSS issues), lodash 4.17.4 (prototype pollution), moment 2.15.1 (ReDoS), mongoose 4.2.4, adm-zip 0.4.7 (zip slip), marked 0.3.5, st 0.2.4, dustjs-linkedin 2.5.0, npmconf 0.0.24, consolidate 0.14.5, errorhandler 1.2.0 and express-fileupload 0.0.5. method-override and morgan use the floating &#x27;latest&#x27; tag. That tag is not itself vulnerable, but it makes builds non-reproducible and unpinned. I confirmed only the manifest contents. I did not confirm whether the application&#x27;s code paths reach each vulnerable function, so real exposure varies by package. The project describes itself as &#x27;a vulnerable todo demo application&#x27;, so the pinning looks deliberate. It is still a real weakness in the code as submitted.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Upgrade the vulnerable packages to patched releases, for example current express, body-parser, ejs, lodash, moment, mongoose, adm-zip and marked. Replace &#x27;latest&#x27; with explicit version ranges. Commit a lockfile. Run npm audit or snyk in CI and fail the build on high-severity findings.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="reflected xss via unescaped redirectpage in admin.ejs login form get /login is routed to routes.login (app.js:56). that handler passes the attacker-controlled req.query.redirectpage to the admin view. views/admin.ejs line 17 prints it with the unescaped ejs tag &#x60;&lt;%- redirectpage %&gt;&#x60; inside the double-quoted value attribute of a hidden input. this is rendered when granted is false, which the login route always sets. a link such as /login?redirectpage&#x3D;&quot;&gt;&lt;script&gt;...&lt;/script&gt; closes the attribute and runs script on the application&#x27;s origin. the script could alter the login form or capture credentials. no encoding or validation is applied between the query string and the template. the project readme even documents this payload. medium views/admin.ejs routes/index.js">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">18</span>Reflected XSS via unescaped redirectPage in admin.ejs login form</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>views/admin.ejs</code>
+                            <span class="locations__lines">17</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">80–86</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>GET /login is routed to routes.login (app.js:56). That handler passes the attacker-controlled req.query.redirectPage to the admin view. views/admin.ejs line 17 prints it with the unescaped EJS tag &#x60;&lt;%- redirectPage %&gt;&#x60; inside the double-quoted value attribute of a hidden input. This is rendered when granted is false, which the login route always sets. A link such as /login?redirectPage&#x3D;&quot;&gt;&lt;script&gt;...&lt;/script&gt; closes the attribute and runs script on the application&#x27;s origin. The script could alter the login form or capture credentials. No encoding or validation is applied between the query string and the template. The project README even documents this payload.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Change the template to the escaping tag &#x60;&lt;%&#x3D; redirectPage %&gt;&#x60;. Validate redirectPage as a relative same-origin path (it must start with a single &#x27;/&#x27; and not with &#x27;//&#x27;). Apply the same check in the POST /login redirect.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="session fixation: session id not regenerated on login (global loggedin flag) on successful login, &#x60;adminloginsuccess&#x60; (called from &#x60;loginhandler&#x60;) only sets &#x60;session.loggedin &#x3D; 1&#x60;. it never calls &#x60;req.session.regenerate()&#x60;, so the session id that existed before authentication stays valid afterwards. &#x60;app.js&#x60; configures express-session with defaults (&#x60;saveuninitialized&#x60; defaults to true), so any anonymous visitor gets a valid &#x60;connect.sid&#x60; session. an attacker can obtain such a session and plant its cookie in a victim&#x27;s browser. planting needs a cookie-injection primitive, such as a sibling subdomain, an http mitm, or xss. when the victim then logs in, the attacker&#x27;s known session id becomes authenticated, and the attacker can reach &#x60;/admin&#x60; and &#x60;/account_details&#x60;. the session also holds only the boolean &#x60;loggedin&#x60; flag. it stores no user identity or role, so the session cannot be tied to a specific user. the &#x60;/logout&#x60; route is a get, which csurf does not protect. it can be triggered cross-site, but that is a minor, secondary issue. the main weakness is the missing session id regeneration at the authentication boundary. the preconditions lower the severity to medium. medium routes/index.js routes/index.js routes/index.js app.js">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">22</span>Session fixation: session ID not regenerated on login (global loggedIn flag)</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">67–78</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">50–65</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">128–141</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>app.js</code>
+                            <span class="locations__lines">43–47</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>On successful login, &#x60;adminLoginSuccess&#x60; (called from &#x60;loginHandler&#x60;) only sets &#x60;session.loggedIn &#x3D; 1&#x60;. It never calls &#x60;req.session.regenerate()&#x60;, so the session ID that existed before authentication stays valid afterwards. &#x60;app.js&#x60; configures express-session with defaults (&#x60;saveUninitialized&#x60; defaults to true), so any anonymous visitor gets a valid &#x60;connect.sid&#x60; session. An attacker can obtain such a session and plant its cookie in a victim&#x27;s browser. Planting needs a cookie-injection primitive, such as a sibling subdomain, an HTTP MITM, or XSS. When the victim then logs in, the attacker&#x27;s known session ID becomes authenticated, and the attacker can reach &#x60;/admin&#x60; and &#x60;/account_details&#x60;. The session also holds only the boolean &#x60;loggedIn&#x60; flag. It stores no user identity or role, so the session cannot be tied to a specific user. The &#x60;/logout&#x60; route is a GET, which csurf does not protect. It can be triggered cross-site, but that is a minor, secondary issue. The main weakness is the missing session ID regeneration at the authentication boundary. The preconditions lower the severity to medium.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Call &#x60;req.session.regenerate()&#x60; in the login success path. Set &#x60;loggedIn&#x60; and the user ID and role only inside the regenerate callback, then redirect. Set &#x60;saveUninitialized: false&#x60; and harden the cookie (&#x60;httpOnly&#x60;, &#x60;secure&#x60;, &#x60;sameSite&#x60;). Replace the hard-coded session secret. Make logout a POST protected by CSRF.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="unhandled null/error in findbyid crashes process (update) or hangs request (destroy) the /update/:id and /destroy/:id routes are registered in app.js (lines 65 and 63) with no authentication middleware. in exports.update (routes/index.js 231-242), the callback to todo.findbyid ignores &#x60;err&#x60; and never checks whether &#x60;todo&#x60; is null. a post to /update/&lt;well-formed but nonexistent id&gt; returns todo &#x3D; null. a post to /update/&lt;malformed id&gt; returns a casterror and an undefined todo. either way, &#x60;todo.content &#x3D; ...&#x60; throws a typeerror inside mongoose&#x27;s asynchronous callback. express does not catch this, and the code has no process-level uncaughtexception handler. the node process can therefore terminate, so one unauthenticated request can cause a denial of service. in exports.destroy (203-214), the same missing null/error check causes a typeerror on &#x60;todo.remove&#x60;. the empty try/catch swallows it, so no response is ever sent and the request hangs. this second case only ties up the connection. it does not crash the process. medium routes/index.js routes/index.js">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">27</span>Unhandled null/error in findById crashes process (update) or hangs request (destroy)</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">231–242</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">203–214</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>The /update/:id and /destroy/:id routes are registered in app.js (lines 65 and 63) with no authentication middleware. In exports.update (routes/index.js 231-242), the callback to Todo.findById ignores &#x60;err&#x60; and never checks whether &#x60;todo&#x60; is null. A POST to /update/&lt;well-formed but nonexistent id&gt; returns todo &#x3D; null. A POST to /update/&lt;malformed id&gt; returns a CastError and an undefined todo. Either way, &#x60;todo.content &#x3D; ...&#x60; throws a TypeError inside Mongoose&#x27;s asynchronous callback. Express does not catch this, and the code has no process-level uncaughtException handler. The Node process can therefore terminate, so one unauthenticated request can cause a denial of service. In exports.destroy (203-214), the same missing null/error check causes a TypeError on &#x60;todo.remove&#x60;. The empty try/catch swallows it, so no response is ever sent and the request hangs. This second case only ties up the connection. It does not crash the process.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>In both handlers, check &#x60;err&#x60; and a null &#x60;todo&#x60;. Call next(err) or respond 404 for a missing todo. Remove the empty catch block. Validate the id with mongoose.Types.ObjectId.isValid before querying. Add authentication to these routes.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="attacker-controlled req.body passed as res.render options in save_account_details (render-option injection / mass assignment) save_account_details assigns the whole request body to &#x60;profile&#x60; and passes it unfiltered to &#x60;res.render(&#x27;account.hbs&#x27;, profile)&#x60;. express merges that object into the render options, and the hbs engine reads engine options from it. extra body keys such as &#x60;layout&#x60;, &#x60;settings&#x60; and &#x60;cache&#x60; are therefore honoured, not just the five profile fields the view uses. hbs builds the layout path from &#x60;options.layout&#x60; and &#x60;options.settings.views&#x60;. express&#x27;s merge order lets body keys override &#x60;settings&#x60;. a logged-in user can therefore choose which layout file is loaded, including a &#x60;../&#x60; path to a file outside the views directory, and can change engine behaviour. the check only looks at five fields (email, phone, firstname, lastname, country), and an attacker can satisfy it with valid values. unknown keys are never removed. the weaker points in the description are real but secondary. handlebars &#x60;{{ }}&#x60; output is html-escaped, so there is no direct xss. the old handlebars and hbs versions are noted, but i could not inspect them because node_modules is not present. non-string json values make validator throw an unhandled typeerror, which gives a 500. i did not verify the hbs layout-resolution behaviour or the express merge order against the installed source. both come from my knowledge of express 4.12.4 and hbs 4.0.4. the route sits behind &#x60;isloggedin&#x60;, a session flag that is only set by the login handler, so exploitation needs an authenticated session. medium routes/index.js routes/index.js views/account.hbs">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">29</span>Attacker-controlled req.body passed as res.render options in save_account_details (render-option injection / mass assignment)</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">104–120</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">106–114</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>views/account.hbs</code>
+                            <span class="locations__lines">5–34</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>save_account_details assigns the whole request body to &#x60;profile&#x60; and passes it unfiltered to &#x60;res.render(&#x27;account.hbs&#x27;, profile)&#x60;. Express merges that object into the render options, and the hbs engine reads engine options from it. Extra body keys such as &#x60;layout&#x60;, &#x60;settings&#x60; and &#x60;cache&#x60; are therefore honoured, not just the five profile fields the view uses. hbs builds the layout path from &#x60;options.layout&#x60; and &#x60;options.settings.views&#x60;. Express&#x27;s merge order lets body keys override &#x60;settings&#x60;. A logged-in user can therefore choose which layout file is loaded, including a &#x60;../&#x60; path to a file outside the views directory, and can change engine behaviour. The check only looks at five fields (email, phone, firstname, lastname, country), and an attacker can satisfy it with valid values. Unknown keys are never removed. The weaker points in the description are real but secondary. Handlebars &#x60;{{ }}&#x60; output is HTML-escaped, so there is no direct XSS. The old handlebars and hbs versions are noted, but I could not inspect them because node_modules is not present. Non-string JSON values make validator throw an unhandled TypeError, which gives a 500. I did not verify the hbs layout-resolution behaviour or the Express merge order against the installed source. Both come from my knowledge of Express 4.12.4 and hbs 4.0.4. The route sits behind &#x60;isLoggedIn&#x60;, a session flag that is only set by the login handler, so exploitation needs an authenticated session.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p class="no-fix-plan">Rift returned no fix plan for this finding.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--low" data-snyk-test="low"
+                  data-severity="low" data-search="workflows use mutable third-party action refs (@master) and unverified downloaded tools while holding secrets several workflows reference mutable refs for third-party actions: &#x60;snyk/actions/setup@master&#x60; in snyk-code.yml and snyk-delta.yml, and &#x60;snyk/actions/docker@master&#x60; in snyk_container.yml. in the same job, &#x60;snyk_token&#x60; is passed to those steps, or to later steps that run the tool they install. snyk-delta.yml also runs an unpinned &#x60;npm i -g snyk-delta&#x60; in a job that later has the token. bomber.yml downloads a .deb with wget over https and installs it with &#x60;sudo dpkg&#x60; without checking a checksum. that job has &#x60;snyk_token&#x60; in its job-level env. i read only the snyk-code.yml, snyk-delta.yml, snyk_container.yml and bomber.yml files. i did not read jira-tickets-for-new-vulns.yml, snyk-api-import.yml or snyk_platform.yml, so the &#x60;snyk-jira-sync&#x60;, &#x60;snyk-api-import@latest&#x60; and &#x60;snyk@0.3.0&#x60; claims are unconfirmed. if an upstream action, npm package or release asset were compromised, the code would run with access to the secret. impact depends on an upstream compromise, and the actions are mostly snyk&#x27;s own. the bomber download is pinned to a version tag. pull requests from forks do not receive secrets. this is a supply-chain hardening weakness, not a directly exploitable flaw, so the severity is low. actions are pinned by tag or branch rather than commit sha, and no restrictive &#x60;permissions:&#x60; block was confirmed in the files i read. low .github/workflows/snyk-code.yml .github/workflows/snyk-delta.yml .github/workflows/snyk_container.yml .github/workflows/bomber.yml">
+                  <div class="label label--low">
+                    <span class="label__text">low severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">4</span>Workflows use mutable third-party action refs (@master) and unverified downloaded tools while holding secrets</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>.github/workflows/snyk-code.yml</code>
+                            <span class="locations__lines">8–13</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>.github/workflows/snyk-delta.yml</code>
+                            <span class="locations__lines">16–22</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>.github/workflows/snyk_container.yml</code>
+                            <span class="locations__lines">19–38</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>.github/workflows/bomber.yml</code>
+                            <span class="locations__lines">22–25</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>Several workflows reference mutable refs for third-party actions: &#x60;snyk/actions/setup@master&#x60; in snyk-code.yml and snyk-delta.yml, and &#x60;snyk/actions/docker@master&#x60; in snyk_container.yml. In the same job, &#x60;SNYK_TOKEN&#x60; is passed to those steps, or to later steps that run the tool they install. snyk-delta.yml also runs an unpinned &#x60;npm i -g snyk-delta&#x60; in a job that later has the token. bomber.yml downloads a .deb with wget over HTTPS and installs it with &#x60;sudo dpkg&#x60; without checking a checksum. That job has &#x60;SNYK_TOKEN&#x60; in its job-level env. I read only the snyk-code.yml, snyk-delta.yml, snyk_container.yml and bomber.yml files. I did not read jira-tickets-for-new-vulns.yml, snyk-api-import.yml or snyk_platform.yml, so the &#x60;snyk-jira-sync&#x60;, &#x60;snyk-api-import@latest&#x60; and &#x60;snyk@0.3.0&#x60; claims are unconfirmed. If an upstream action, npm package or release asset were compromised, the code would run with access to the secret. Impact depends on an upstream compromise, and the actions are mostly Snyk&#x27;s own. The bomber download is pinned to a version tag. Pull requests from forks do not receive secrets. This is a supply-chain hardening weakness, not a directly exploitable flaw, so the severity is low. Actions are pinned by tag or branch rather than commit SHA, and no restrictive &#x60;permissions:&#x60; block was confirmed in the files I read.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Pin third-party actions to full commit SHAs. Pin npm tools such as snyk and snyk-delta to exact versions or use a lockfile. Verify checksums or signatures for downloaded binaries before installing them. Add a top-level &#x60;permissions: contents: read&#x60; block. Pass secrets only to the steps that need them, not at job level.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--low" data-snyk-test="low"
+                  data-severity="low" data-search="dockerfile runs the app as root and has unpinned, non-reproducible build steps the dockerfile has no user directive, so &#x60;npm start&#x60; (&#x60;node app.js&#x60;) runs as root in the container. any code execution in the app, which this repo shows has known vulnerabilities, gives root inside the container. the build also has several hardening gaps. &#x60;run npm update&#x60; before &#x60;npm install&#x60; ignores the lockfile, so builds are not reproducible and can pull in unvetted versions. &#x60;apt-get install -y imagemagick&#x60; runs with no preceding &#x60;apt-get update&#x60;. the base image &#x60;node:18.13.0&#x60; is old and not pinned by digest. &#x60;copy . /usr/src/goof&#x60; copies the whole context, and there is no .dockerignore, so .git and local config files can end up in the image layers.
+                
+                correction to the candidate: &#x60;expose 9229&#x60; is only metadata. the &#x60;npm start&#x60; script is &#x60;node_options&#x3D;--openssl-legacy-provider node app.js&#x60;, with no &#x60;--inspect&#x60;, so the inspector is not enabled by the dockerfile. the remote-code-execution claim for port 9229 is unsupported. docker-compose.yml does publish 9229, but nothing listens there. these are amplifying hardening weaknesses, not directly exploitable on their own. low dockerfile dockerfile">
+                  <div class="label label--low">
+                    <span class="label__text">low severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">7</span>Dockerfile runs the app as root and has unpinned, non-reproducible build steps</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>Dockerfile</code>
+                            <span class="locations__lines">16</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>Dockerfile</code>
+                            <span class="locations__lines">1–16</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>The Dockerfile has no USER directive, so &#x60;npm start&#x60; (&#x60;node app.js&#x60;) runs as root in the container. Any code execution in the app, which this repo shows has known vulnerabilities, gives root inside the container. The build also has several hardening gaps. &#x60;RUN npm update&#x60; before &#x60;npm install&#x60; ignores the lockfile, so builds are not reproducible and can pull in unvetted versions. &#x60;apt-get install -y imagemagick&#x60; runs with no preceding &#x60;apt-get update&#x60;. The base image &#x60;node:18.13.0&#x60; is old and not pinned by digest. &#x60;COPY . /usr/src/goof&#x60; copies the whole context, and there is no .dockerignore, so .git and local config files can end up in the image layers.
+                
+                Correction to the candidate: &#x60;EXPOSE 9229&#x60; is only metadata. The &#x60;npm start&#x60; script is &#x60;NODE_OPTIONS&#x3D;--openssl-legacy-provider node app.js&#x60;, with no &#x60;--inspect&#x60;, so the inspector is not enabled by the Dockerfile. The remote-code-execution claim for port 9229 is unsupported. docker-compose.yml does publish 9229, but nothing listens there. These are amplifying hardening weaknesses, not directly exploitable on their own.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p class="no-fix-plan">Rift returned no fix plan for this finding.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--low" data-snyk-test="low"
+                  data-severity="low" data-search="state-changing get /destroy/:id bypasses csrf protection todo deletion is exposed as &#x60;get /destroy/:id&#x60; (app.js:63). &#x60;csurf()&#x60; is mounted globally at app.js:51, but it does not check get, head or options requests. the handler (routes/index.js:203-214) calls &#x60;todo.findbyid(req.params.id)&#x60; and then &#x60;todo.remove()&#x60; without a token, an origin check or a method restriction. the views link to it with plain anchors that carry no token (views/index.ejs:21, views/edit.ejs:27 and 29). a third-party page can therefore make a victim&#x27;s browser delete a todo with a link or auto-navigation. an &#x60;&lt;img&gt;&#x60; request is less likely to carry the session cookie, because the cookie sets no samesite attribute and modern browsers default to lax. todo ids are visible on the index page. the route has no &#x60;isloggedin&#x60; guard, so an attacker can also call it directly. that makes the csrf angle largely redundant and keeps the practical severity low. the underlying weakness is still present: a state-changing operation is reachable by get and so sits outside the csrf protection. low routes/index.js app.js views/index.ejs views/edit.ejs">
+                  <div class="label label--low">
+                    <span class="label__text">low severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">19</span>State-changing GET /destroy/:id bypasses CSRF protection</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>routes/index.js</code>
+                            <span class="locations__lines">203–214</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>app.js</code>
+                            <span class="locations__lines">63</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>views/index.ejs</code>
+                            <span class="locations__lines">21</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>views/edit.ejs</code>
+                            <span class="locations__lines">27–29</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>Todo deletion is exposed as &#x60;GET /destroy/:id&#x60; (app.js:63). &#x60;csurf()&#x60; is mounted globally at app.js:51, but it does not check GET, HEAD or OPTIONS requests. The handler (routes/index.js:203-214) calls &#x60;Todo.findById(req.params.id)&#x60; and then &#x60;todo.remove()&#x60; without a token, an origin check or a method restriction. The views link to it with plain anchors that carry no token (views/index.ejs:21, views/edit.ejs:27 and 29). A third-party page can therefore make a victim&#x27;s browser delete a todo with a link or auto-navigation. An &#x60;&lt;img&gt;&#x60; request is less likely to carry the session cookie, because the cookie sets no SameSite attribute and modern browsers default to Lax. Todo IDs are visible on the index page. The route has no &#x60;isLoggedIn&#x60; guard, so an attacker can also call it directly. That makes the CSRF angle largely redundant and keeps the practical severity low. The underlying weakness is still present: a state-changing operation is reachable by GET and so sits outside the CSRF protection.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Change deletion to POST or DELETE and send the CSRF token in the request, for example through a small form with a hidden &#x60;_csrf&#x60; field. Also add an authentication and ownership check to the route, and handle a missing todo with a 404.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--low" data-snyk-test="low"
+                  data-severity="low" data-search="hardcoded express-session secret with default memorystore and unhardened cookie the express-session signing secret is hardcoded as the well-known string &#x27;keyboard cat&#x27; in /app.js. anyone with the source, or who guesses the common value, can compute valid hmac signatures for session cookies. the session store is the default memorystore, which is not suitable for production. the cookie config sets only &#x60;path: &#x27;/&#x27;&#x60; and does not set &#x60;secure&#x60; or &#x60;samesite&#x60;, and the cookie name is the default &#x60;connect.sid&#x60;. some of the candidate&#x27;s claims are overstated. express-session sets httponly to true by default. forging a signature does not by itself hijack a session, because the attacker would still need a valid session id that exists in the store. the realistic impact is session fixation or cookie-signature forgery for chosen ids, plus missing cookie hardening. the remarks about methodoverride, and about csurf coming after fileupload, are separate concerns and are not part of this weakness. low app.js">
+                  <div class="label label--low">
+                    <span class="label__text">low severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">20</span>Hardcoded express-session secret with default MemoryStore and unhardened cookie</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>app.js</code>
+                            <span class="locations__lines">43–47</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>The express-session signing secret is hardcoded as the well-known string &#x27;keyboard cat&#x27; in /app.js. Anyone with the source, or who guesses the common value, can compute valid HMAC signatures for session cookies. The session store is the default MemoryStore, which is not suitable for production. The cookie config sets only &#x60;path: &#x27;/&#x27;&#x60; and does not set &#x60;secure&#x60; or &#x60;sameSite&#x60;, and the cookie name is the default &#x60;connect.sid&#x60;. Some of the candidate&#x27;s claims are overstated. express-session sets httpOnly to true by default. Forging a signature does not by itself hijack a session, because the attacker would still need a valid session ID that exists in the store. The realistic impact is session fixation or cookie-signature forgery for chosen IDs, plus missing cookie hardening. The remarks about methodOverride, and about csurf coming after fileUpload, are separate concerns and are not part of this weakness.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p class="no-fix-plan">Rift returned no fix plan for this finding.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--low" data-snyk-test="low"
+                  data-severity="low" data-search="reflected xss in standalone xss-example.js server xss-example.js starts an express server on port 3001. its get /xss handler reads req.query.name and interpolates it, unescaped, into an html string passed to res.send. express serves that string as text/html. a request such as /xss?name&#x3D;&lt;script&gt;alert(1)&lt;/script&gt; executes attacker-controlled script in the victim&#x27;s browser. the source is the query string, which the attacker controls. the sink is res.send of html, with no encoding or csp. the file is a deliberate demo and nothing else references it, so it only runs if someone starts it manually (grep found no references outside docs and logs). severity is therefore reduced, but the weakness is present and reachable once the script is running. low xss-example.js xss-example.js xss-example.js">
+                  <div class="label label--low">
+                    <span class="label__text">low severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">26</span>Reflected XSS in standalone xss-example.js server</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>xss-example.js</code>
+                            <span class="locations__lines">6–8</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>xss-example.js</code>
+                            <span class="locations__lines">5–9</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>xss-example.js</code>
+                            <span class="locations__lines">11–13</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>xss-example.js starts an Express server on port 3001. Its GET /xss handler reads req.query.name and interpolates it, unescaped, into an HTML string passed to res.send. Express serves that string as text/html. A request such as /xss?name&#x3D;&lt;script&gt;alert(1)&lt;/script&gt; executes attacker-controlled script in the victim&#x27;s browser. The source is the query string, which the attacker controls. The sink is res.send of HTML, with no encoding or CSP. The file is a deliberate demo and nothing else references it, so it only runs if someone starts it manually (grep found no references outside docs and logs). Severity is therefore reduced, but the weakness is present and reachable once the script is running.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Escape the value before rendering it (for example with the &#x60;escape-html&#x60; package), or use a templating engine that auto-escapes. Alternatively, return it as text/plain or JSON. Add a restrictive Content-Security-Policy. If the file is only a demo, remove it or gate it behind an explicit opt-in flag.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--low" data-snyk-test="low"
+                  data-severity="low" data-search="hardcoded root/root database credentials in source (with synchronize:true and query logging) the typeorm mysql connection in typeorm-db.js hardcodes the username &quot;root&quot; and the password &quot;root&quot; (lines 11-12). anyone with read access to the repository or a deployed copy gets the database credentials. they are also for the most privileged db account, and the weak password cannot be rotated without a code change. the same config sets synchronize:true, so typeorm alters the schema at startup. it also sets logging:true, which writes queries and parameters to the logs. every startup inserts the &#x27;simon&#x27; admin row without checking for an existing one, so duplicate privileged seed users accumulate. the host is localhost and the code looks like demo or seed code, so the impact depends on how it is deployed. the main weakness is the hardcoded credential. low typeorm-db.js typeorm-db.js typeorm-db.js">
+                  <div class="label label--low">
+                    <span class="label__text">low severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">28</span>Hardcoded root/root database credentials in source (with synchronize:true and query logging)</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>typeorm-db.js</code>
+                            <span class="locations__lines">11–12</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>typeorm-db.js</code>
+                            <span class="locations__lines">14–15</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>typeorm-db.js</code>
+                            <span class="locations__lines">35–39</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>The TypeORM MySQL connection in typeorm-db.js hardcodes the username &quot;root&quot; and the password &quot;root&quot; (lines 11-12). Anyone with read access to the repository or a deployed copy gets the database credentials. They are also for the most privileged DB account, and the weak password cannot be rotated without a code change. The same config sets synchronize:true, so TypeORM alters the schema at startup. It also sets logging:true, which writes queries and parameters to the logs. Every startup inserts the &#x27;Simon&#x27; admin row without checking for an existing one, so duplicate privileged seed users accumulate. The host is localhost and the code looks like demo or seed code, so the impact depends on how it is deployed. The main weakness is the hardcoded credential.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p class="no-fix-plan">Rift returned no fix plan for this finding.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--low" data-snyk-test="low"
+                  data-severity="low" data-search="hardcoded secret token logged to console a hardcoded token (secret_token_...) is committed in source at app.js line 93 and written to stdout with console.log at startup (line 94). anyone with repository access or access to the logs can read the credential. the token is not used elsewhere in this file, so the practical impact is limited, but the pattern still exposes a secret in source control and in logs. low app.js app.js">
+                  <div class="label label--low">
+                    <span class="label__text">low severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">30</span>Hardcoded secret token logged to console</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>app.js</code>
+                            <span class="locations__lines">94</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>app.js</code>
+                            <span class="locations__lines">93</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>A hardcoded token (SECRET_TOKEN_...) is committed in source at app.js line 93 and written to stdout with console.log at startup (line 94). Anyone with repository access or access to the logs can read the credential. The token is not used elsewhere in this file, so the practical impact is limited, but the pattern still exposes a secret in source control and in logs.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Remove the hardcoded token and load any needed secret from an environment variable or secret manager. Never log it. Rotate the exposed value.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+            </div>
+            <p class="no-match" id="rift-no-match">No finding matches that filter.</p>
+          </div>
+
+            <section class="layout-container" style="padding-top: 0;">
+              <h2 class="section-title">Attack surface <span class="section-title__note">files by finding count</span></h2>
+              <div class="surface-scroller">
+                <table class="surface">
+                  <tbody>
+                      <tr>
+                        <td><code>routes/index.js</code></td>
+                        <td class="surface__count">35</td>
+                        <td class="surface__bar"><span style="width: 100%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>app.js</code></td>
+                        <td class="surface__count">13</td>
+                        <td class="surface__bar"><span style="width: 37%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>mongoose-db.js</code></td>
+                        <td class="surface__count">6</td>
+                        <td class="surface__bar"><span style="width: 17%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>package.json</code></td>
+                        <td class="surface__count">4</td>
+                        <td class="surface__bar"><span style="width: 11%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>typeorm-db.js</code></td>
+                        <td class="surface__count">3</td>
+                        <td class="surface__bar"><span style="width: 9%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>xss-example.js</code></td>
+                        <td class="surface__count">3</td>
+                        <td class="surface__bar"><span style="width: 9%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>docker-compose.yml</code></td>
+                        <td class="surface__count">2</td>
+                        <td class="surface__bar"><span style="width: 6%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>Dockerfile</code></td>
+                        <td class="surface__count">2</td>
+                        <td class="surface__bar"><span style="width: 6%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>routes/users.js</code></td>
+                        <td class="surface__count">2</td>
+                        <td class="surface__bar"><span style="width: 6%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>views/admin.ejs</code></td>
+                        <td class="surface__count">2</td>
+                        <td class="surface__bar"><span style="width: 6%"></span></td>
+                      </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+          <section class="layout-container" style="padding-top: 0;">
+            <h2 class="section-title">Reading this report</h2>
+            <div class="card caveats">
+              <ul>
+                <li><strong>Rift findings carry no stable identifiers.</strong> The output has no issue ID or
+                  fingerprint, so findings cannot be deduped against an issue history or compared run to run. An
+                  accepted risk reappears as new on the next scan.</li>
+                <li><strong>Severity is relative to the run, not absolute.</strong> Do not compare severity counts
+                  across two Rift runs or against <code>snyk test</code> and <code>snyk code test</code> severities.</li>
+                <li><strong>The scan reflects the working tree, not a commit.</strong> Uncommitted changes are
+                  included, so re-running against a clean checkout can give a different set of findings.</li>
+                  <li><strong>11 of 30 findings carry no fix plan</strong>
+                    (#06, #07, #09, #12, #15, #16, #20, #23, #25, #28, #29). The remaining plans are reproduced verbatim as Rift wrote them.</li>
+                <li><strong><code>snyk rift test</code> is an early-access command.</strong> It requires
+                  <code>--experimental</code> and its output format may change before general availability.</li>
+              </ul>
+            </div>
+          </section>
+  </main><!-- .layout-stacked__content -->
+  <script>
+    (function () {
+      var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.card--finding'));
+      var search = document.getElementById('rift-filter');
+      var noMatch = document.getElementById('rift-no-match');
+      var severity = 'all';
+  
+      if (!chips.length || !cards.length) {
+        return;
+      }
+  
+      function apply() {
+        var term = ((search && search.value) || '').trim().toLowerCase();
+        var shown = 0;
+  
+        cards.forEach(function (card) {
+          var matchesSeverity = severity === 'all' || card.getAttribute('data-severity') === severity;
+          var haystack = card.getAttribute('data-search') || '';
+          var matchesTerm = !term || haystack.indexOf(term) !== -1;
+          var show = matchesSeverity && matchesTerm;
+  
+          card.style.display = show ? '' : 'none';
+          if (show) {
+            shown++;
+          }
+        });
+  
+        if (noMatch) {
+          noMatch.style.display = shown ? 'none' : 'block';
+        }
+      }
+  
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          severity = chip.getAttribute('data-filter');
+          chips.forEach(function (other) {
+            other.setAttribute('aria-pressed', String(other === chip));
+          });
+          apply();
+        });
+      });
+  
+      if (search) {
+        search.addEventListener('input', apply);
+      }
+    })();
+  </script>
+</body>
+
+</html>

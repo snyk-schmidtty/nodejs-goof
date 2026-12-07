@@ -1,0 +1,265 @@
+Details for known security vulnerabilities in nodejs-goof
+
+Vulnerability 1: NoSQL operator injection in login password (auth bypass) with plaintext password comparison
+Severity: high
+Locations:
+- /routes/index.js:50-65
+- /app.js:48-49
+
+loginHandler passes req.body.password unmodified into the Mongo query User.find({username, password}). app.js enables bodyParser.json(), so the body can carry an object instead of a string. An attacker can send {"username":"admin@snyk.io","password":{"$ne":null}} (or {"$gt":""}). Mongoose's String schema type for password still accepts query operators such as $ne and $gt, so the query matches the user and sets session.loggedIn = 1. validator.isEmail checks only the username, not the password. The attacker needs a valid CSRF token and session cookie, but both come from GET /login. The username is a known seeded value (admin@snyk.io in mongoose-db.js). Passwords are also stored and compared in plaintext. The other points in the description (500 on a non-string username, no rate limiting) are secondary.
+
+Vulnerability 2: Full cfenv config (including service credentials) and Mongo URI logged
+Severity: medium
+Locations:
+- /mongoose-db.js:21
+- /mongoose-db.js:43
+- /mongoose-db.js:49
+
+At startup, mongoose-db.js writes sensitive data to stdout/logs. Line 21 logs JSON.stringify(cfenv.getAppEnv()), which includes the full Cloud Foundry environment and the bound service credentials, such as the Mongo URI with its user and password. Line 43 logs the final Mongo URI, which can come from getServiceURL, MONGOLAB_URI or MONGODB_URI and can embed credentials. Line 49 logs the queried admin user documents, which include the plaintext password field. Anyone with access to the application logs can read these secrets.
+
+Vulnerability 3: Path traversal and directory listing via vulnerable st@0.2.4 serving ./public
+Severity: high
+Locations:
+- /app.js:74
+- /package.json:45
+
+app.js line 74 mounts the `st` static-file middleware with `st({ path: './public', url: '/public' })`. It sets no options, so st's default directory listing and dotfile behavior stay on. package.json line 45 pins `st` to exactly 0.2.4. That version has the known directory traversal flaw CVE-2014-3744 (Snyk npm:st:20140206), fixed in 0.2.5. The flaw is that st does not safely resolve URL-encoded dot segments (%2e%2e) in the request path. The attacker controls the request URL, and the static middleware is reachable without authentication. A request such as /public/%2e%2e/%2e%2e/etc/passwd can therefore read files outside ./public that the Node process can read. The directory-listing part of the claim is also valid, because no `index:false` option is set. The claim that the relative './public' path depends on the working directory is a minor robustness point, not a vulnerability. The claim of an 'open-redirect style' issue is unsupported, and I have discounted it.
+
+Vulnerability 4: Workflows use mutable third-party action refs (@master) and unverified downloaded tools while holding secrets
+Severity: low
+Locations:
+- /.github/workflows/snyk-code.yml:8-13
+- /.github/workflows/snyk-delta.yml:16-22
+- /.github/workflows/snyk_container.yml:19-38
+- /.github/workflows/bomber.yml:22-25
+
+Several workflows reference mutable refs for third-party actions: `snyk/actions/setup@master` in snyk-code.yml and snyk-delta.yml, and `snyk/actions/docker@master` in snyk_container.yml. In the same job, `SNYK_TOKEN` is passed to those steps, or to later steps that run the tool they install. snyk-delta.yml also runs an unpinned `npm i -g snyk-delta` in a job that later has the token. bomber.yml downloads a .deb with wget over HTTPS and installs it with `sudo dpkg` without checking a checksum. That job has `SNYK_TOKEN` in its job-level env. I read only the snyk-code.yml, snyk-delta.yml, snyk_container.yml and bomber.yml files. I did not read jira-tickets-for-new-vulns.yml, snyk-api-import.yml or snyk_platform.yml, so the `snyk-jira-sync`, `snyk-api-import@latest` and `snyk@0.3.0` claims are unconfirmed. If an upstream action, npm package or release asset were compromised, the code would run with access to the secret. Impact depends on an upstream compromise, and the actions are mostly Snyk's own. The bomber download is pinned to a version tag. Pull requests from forks do not receive secrets. This is a supply-chain hardening weakness, not a directly exploitable flaw, so the severity is low. Actions are pinned by tag or branch rather than commit SHA, and no restrictive `permissions:` block was confirmed in the files I read.
+
+Vulnerability 5: Todo create/update/destroy/import routes lack authentication and authorization checks
+Severity: medium
+Locations:
+- routes/index.js:203-214
+- routes/index.js:231-242
+- routes/index.js:165-201
+- routes/index.js:254-309
+- app.js:62-66
+
+In app.js lines 62-66, the routes POST /create, GET /destroy/:id, GET /edit/:id, POST /update/:id and POST /import are registered without routes.isLoggedIn. The /admin and /account_details routes do use that middleware. The handlers in routes/index.js never check req.session.loggedIn or any ownership. Todo.findById(req.params.id) is followed directly by todo.remove() or todo.save(). Todos have no owner field. Any anonymous visitor can therefore create, modify, delete or bulk-import todos. The only global protection is csurf, which an anonymous user satisfies by loading the public page to get a session and token. GET /destroy/:id is a state-changing GET, and csurf ignores GET requests, so it needs no token at all. Impact is limited to integrity and availability of todo data, which is why severity is medium and not higher.
+
+Vulnerability 6: Unauthenticated POST /users lets the client set the role (privilege escalation / missing authorization)
+Severity: medium
+Locations:
+- /routes/users.js:26-36
+- /entity/Users.js:15-17
+- /app.js:71
+
+POST /users, mounted in app.js line 71, has no authentication or authorization middleware. The `routes.isLoggedIn` guard used on other routes is not applied. The handler copies `req.body.name`, `req.body.address` and `req.body.role` straight into a new object and persists it with `repo.save`. The Users entity defines `role` as a plain varchar, and nothing validates it or restricts it to an allow-list. Any anonymous client can therefore create a user record with `role: "admin"`. The `csurf` middleware does not prevent this, because an attacker can fetch a session and CSRF token like any other client. Body fields are also passed to TypeORM without type checks. Two limits on impact: the fields are assigned explicitly rather than by spreading the whole body, and no code in this repository currently reads `role` to make an access decision. The risk is therefore forged admin-role records, and real privilege escalation if `role` is consumed elsewhere.
+
+Vulnerability 7: Dockerfile runs the app as root and has unpinned, non-reproducible build steps
+Severity: low
+Locations:
+- /Dockerfile:16
+- /Dockerfile:1-16
+
+The Dockerfile has no USER directive, so `npm start` (`node app.js`) runs as root in the container. Any code execution in the app, which this repo shows has known vulnerabilities, gives root inside the container. The build also has several hardening gaps. `RUN npm update` before `npm install` ignores the lockfile, so builds are not reproducible and can pull in unvetted versions. `apt-get install -y imagemagick` runs with no preceding `apt-get update`. The base image `node:18.13.0` is old and not pinned by digest. `COPY . /usr/src/goof` copies the whole context, and there is no .dockerignore, so .git and local config files can end up in the image layers.
+
+Correction to the candidate: `EXPOSE 9229` is only metadata. The `npm start` script is `NODE_OPTIONS=--openssl-legacy-provider node app.js`, with no `--inspect`, so the inspector is not enabled by the Dockerfile. The remote-code-execution claim for port 9229 is unsupported. docker-compose.yml does publish 9229, but nothing listens there. These are amplifying hardening weaknesses, not directly exploitable on their own.
+
+Vulnerability 8: Import: unvalidated CSV fields drive moment.locale/format; global locale mutation and unauthenticated bulk DB writes
+Severity: medium
+Locations:
+- routes/index.js:286-296
+- routes/index.js:281-306
+- routes/index.js:254-262
+
+POST /import (app.js:66) has no authentication middleware. The handler splits the uploaded file on newlines and commas. It passes the attacker-controlled parts[2] to the process-global moment.locale() and parts[3] to d.format(), and parts[1] to moment(). It does no validation, allow-listing or length checks. moment.locale() mutates process-wide state, so one upload changes date formatting for all users. The app pins moment 2.15.1, where a crafted locale name is also used in a require() of a locale file path. Format strings and date strings are attacker-controlled input to a version with known ReDoS issues. Every non-blank line creates a Todo document, and the code enforces no limit on line count, line size or file size. An anonymous user can therefore flood MongoDB and block the event loop. The impact is mainly availability and integrity (global state), which is why severity is medium. Two details in the candidate are wrong or secondary. The forEach save callback calling next(err) after res.redirect is a robustness bug. A missing importFile field makes importFile.data throw a TypeError, which Express catches. The stored-XSS point is speculative here and is not part of this verdict.
+
+Vulnerability 9: Hardcoded plaintext credentials and body-based authentication for chat API
+Severity: medium
+Locations:
+- routes/index.js:326-340
+- routes/index.js:348-353
+- routes/index.js:370-375
+
+The chat API authenticates against an in-source `users` array. The `user` account has the hardcoded plaintext password `pwd` (routes/index.js:328). Credentials are compared in plaintext with `===` on every request, taken from `req.body.auth` (`findUser`, lines 336-340). There is no session, hashing, rate limiting or type validation. Anyone who reads the source, which is public, has a valid account. That account can call `chat.add` and so reach the `_.merge` of attacker-controlled `req.body.message` (line 360). The admin password comes from `Math.random().toString(32)` (line 330), which is not a cryptographically secure source. Nothing in the code exposes its outputs, so guessing it is only theoretical. The hardcoded `user` account is the real weakness. The comment says the account is intentionally known, which limits severity. The account can only post messages, and delete requires `canDelete`, which only the admin has.
+
+Vulnerability 10: docker-compose publishes unauthenticated MongoDB and root-password MySQL on all host interfaces
+Severity: medium
+Locations:
+- /docker-compose.yml:17-19
+- /docker-compose.yml:22-27
+
+docker-compose.yml publishes MongoDB (27017) and MySQL (3306) to all host interfaces. The `mongo:3` service has no authentication configuration, so anyone who can reach the host can read, modify or delete its data. The `mysql:5` service sets `MYSQL_ROOT_PASSWORD` to the trivial, committed value "root" (line 24), so anyone who can reach port 3306 can log in as root. Both images are old and end-of-life. Port 9229 is also published (line 10), but the candidate's claim that it gives RCE through the Node inspector is not supported. `package.json` starts the app with `node app.js` and no `--inspect` flag, and the Dockerfile only declares `EXPOSE 9229`. No debugger appears to listen on that port, so I dropped that part of the claim. The repository is a deliberately vulnerable demo app, which limits real-world impact, but the exposure of the two databases is real.
+
+Vulnerability 11: Open redirect via redirectPage after login
+Severity: medium
+Locations:
+- /routes/index.js:73-74
+- /routes/index.js:54-57
+- /routes/index.js:80-86
+- /views/admin.ejs:17
+- /routes/index.js:28-29
+
+GET /login (`exports.login`) passes `req.query.redirectPage` to views/admin.ejs. That view writes it unescaped (`<%- %>`) into a hidden `redirectPage` form field. On a successful POST login, `loginHandler` reads `req.body.redirectPage` and passes it to `adminLoginSuccess`. That function calls `res.redirect(redirectPage)` with no allow-list, no check for a relative path, and no same-origin check. An attacker can send a victim a link such as /login?redirectPage=https://evil.example. After the victim logs in with valid credentials, the app redirects them to the attacker's site. That site can imitate the application, for example to ask for credentials again or to collect other data. Protocol-relative targets (`//evil.example`) also work. Express's `res.redirect` only sets the Location header, so a `javascript:` URL would not execute from a redirect. The practical impact is limited to external redirects. `onLoginSuccessHook` contains the same unvalidated redirect, but nothing in this file calls it. /service/adminService.js has a similar redirect.
+
+Vulnerability 12: OS command injection via markdown image URL in todo create
+Severity: critical
+Locations:
+- routes/index.js:174
+- routes/index.js:168-172
+
+exports.create reads req.body.content. If the content matches /\!\[alt text\]\((http.*)\s\".*/, it takes the greedy capture group `(http.*)` as the URL. It concatenates that group into `exec('identify ' + url)` with no sanitization. child_process.exec runs the string through a shell, so metacharacters such as ; | $() and backticks in the URL execute arbitrary commands as the server user. For example, `![alt text](http://a; id > /tmp/x "t")` runs `id`. The route handler has no validation or escaping, and execFile is not used. I did not check whether authentication middleware is applied where the route is mounted.
+
+Vulnerability 13: Kubernetes manifests lack hardening: root containers, unpinned images, inspector port declared, unauthenticated MongoDB
+Severity: medium
+Locations:
+- /goof-mongo-deployment.yaml:29-35
+- /goof-deployment.yaml:17-27
+
+The manifests set no securityContext on either workload, so the containers use the image's default user (root unless the image sets otherwise). Privilege escalation is not disabled and the root filesystem stays writable. Both containers have `resources: {}`, so they have no limits. goof-deployment.yaml uses the mutable tag `snykschmidtty/goof:latest`. It also declares containerPort 9229, the conventional Node inspector port. No Service exposes that port, and whether the inspector is enabled depends on the image, which I did not inspect. goof-mongo-deployment.yaml uses the unpinned `mongo` image, which resolves to latest. It sets no authentication or credentials, and the goof-mongo Service exposes port 27017 inside the cluster. No NetworkPolicy exists in the reviewed files, so any pod that can reach the cluster network can read or modify the database. This is cluster-internal exposure, so the impact is limited to an attacker who has already compromised a pod. The 9229 and root-user points are weaker than the others because of the caveats above.
+
+Vulnerability 14: Stored XSS via unescaped marked() output of todo content
+Severity: high
+Locations:
+- views/index.ejs:20
+- app.js:77
+- routes/index.js:185-188
+- routes/index.js:234
+- routes/index.js:298-301
+
+views/index.ejs:20 renders `<%- marked(new String(todo.content)) %>` without escaping. The todo content is attacker-controlled. It is stored from req.body.content in /create (routes/index.js:168-188) and /update (routes/index.js:234), and from uploaded file lines in /import (routes/index.js:298-301). I found no authentication or sanitization on these routes. The only defense is the deprecated `marked.setOptions({ sanitize: true })` in app.js:77. The project's dependency scan lists marked@0.3.5, and that version has known bypasses of `sanitize: true`. One example is entity-encoded `javascript&#58;...` link targets (npm:marked:20150520, 20170815), and the repo even ships an exploit for it at exploits/marked-exploit.sh. A crafted markdown link such as `[x](javascript&#58;alert(1))` is stored, then rendered into an `<a>` on the home page for every visitor. The script runs when the link is clicked. CSRF-token absence on the forms is a separate matter and is not part of this verdict.
+
+Vulnerability 15: Missing authentication on GET /users exposes user records (hardcoded id)
+Severity: medium
+Locations:
+- /routes/users.js:8-22
+- /app.js:71
+
+GET /users is mounted in app.js with no authentication or authorization middleware. Other sensitive routes in the same file use routes.isLoggedIn, but this one does not. The handler in routes/users.js calls repo.find({ id: 1 }) with a hardcoded id, not an identity taken from the session. It returns the full user entity as JSON, which includes name, address and role. The code comment says auth was meant to be added later. Any unauthenticated client can therefore read that user's data. The find-options and prototype-pollution concern in the candidate is speculative. The object passed to find is a constant, and nothing in this route lets an attacker influence it. It is not a separate exploitable issue. The confirmed weakness is the missing authentication and authorization on a route that returns personal data.
+
+Vulnerability 16: express-fileupload 0.0.5 registered globally with no limits (DoS, prototype pollution)
+Severity: high
+Locations:
+- /app.js:50
+- /package.json:28
+
+app.js line 50 registers fileUpload() globally with no options. There is no limits.fileSize, no abortOnLimit, no safeFileNames and no useTempFiles. It runs before csurf (line 51), so every request, including unauthenticated ones, has its multipart body parsed before any CSRF check. With no size limit, express-fileupload buffers uploaded files in memory by default, so a client can send very large multipart bodies and exhaust memory. package.json pins express-fileupload to 0.0.5, which is vulnerable to CVE-2020-7699 (prototype pollution through crafted multipart field names). The version is affected by that advisory, and the parser is reachable without authentication. The candidate's claim about unsafe file name handling for mv is weaker. That depends on how application routes call mv, and the cited files don't show it. The DoS from missing limits and the vulnerable parser version are well supported.
+
+Vulnerability 17: Use of outdated dependencies with known vulnerabilities
+Severity: medium
+Location: /package.json:17-50
+
+package.json pins many dependencies to old releases that have publicly known CVEs. Examples: express 4.12.4, body-parser 1.9.0, ejs 1.0.0 (known RCE and XSS issues), lodash 4.17.4 (prototype pollution), moment 2.15.1 (ReDoS), mongoose 4.2.4, adm-zip 0.4.7 (zip slip), marked 0.3.5, st 0.2.4, dustjs-linkedin 2.5.0, npmconf 0.0.24, consolidate 0.14.5, errorhandler 1.2.0 and express-fileupload 0.0.5. method-override and morgan use the floating 'latest' tag. That tag is not itself vulnerable, but it makes builds non-reproducible and unpinned. I confirmed only the manifest contents. I did not confirm whether the application's code paths reach each vulnerable function, so real exposure varies by package. The project describes itself as 'a vulnerable todo demo application', so the pinning looks deliberate. It is still a real weakness in the code as submitted.
+
+Vulnerability 18: Reflected XSS via unescaped redirectPage in admin.ejs login form
+Severity: medium
+Locations:
+- views/admin.ejs:17
+- routes/index.js:80-86
+
+GET /login is routed to routes.login (app.js:56). That handler passes the attacker-controlled req.query.redirectPage to the admin view. views/admin.ejs line 17 prints it with the unescaped EJS tag `<%- redirectPage %>` inside the double-quoted value attribute of a hidden input. This is rendered when granted is false, which the login route always sets. A link such as /login?redirectPage="><script>...</script> closes the attribute and runs script on the application's origin. The script could alter the login form or capture credentials. No encoding or validation is applied between the query string and the template. The project README even documents this payload.
+
+Vulnerability 19: State-changing GET /destroy/:id bypasses CSRF protection
+Severity: low
+Locations:
+- routes/index.js:203-214
+- app.js:63
+- views/index.ejs:21
+- views/edit.ejs:27-29
+
+Todo deletion is exposed as `GET /destroy/:id` (app.js:63). `csurf()` is mounted globally at app.js:51, but it does not check GET, HEAD or OPTIONS requests. The handler (routes/index.js:203-214) calls `Todo.findById(req.params.id)` and then `todo.remove()` without a token, an origin check or a method restriction. The views link to it with plain anchors that carry no token (views/index.ejs:21, views/edit.ejs:27 and 29). A third-party page can therefore make a victim's browser delete a todo with a link or auto-navigation. An `<img>` request is less likely to carry the session cookie, because the cookie sets no SameSite attribute and modern browsers default to Lax. Todo IDs are visible on the index page. The route has no `isLoggedIn` guard, so an attacker can also call it directly. That makes the CSRF angle largely redundant and keeps the practical severity low. The underlying weakness is still present: a state-changing operation is reachable by GET and so sits outside the CSRF protection.
+
+Vulnerability 20: Hardcoded express-session secret with default MemoryStore and unhardened cookie
+Severity: low
+Location: /app.js:43-47
+
+The express-session signing secret is hardcoded as the well-known string 'keyboard cat' in /app.js. Anyone with the source, or who guesses the common value, can compute valid HMAC signatures for session cookies. The session store is the default MemoryStore, which is not suitable for production. The cookie config sets only `path: '/'` and does not set `secure` or `sameSite`, and the cookie name is the default `connect.sid`. Some of the candidate's claims are overstated. express-session sets httpOnly to true by default. Forging a signature does not by itself hijack a session, because the attacker would still need a valid session ID that exists in the store. The realistic impact is session fixation or cookie-signature forgery for chosen IDs, plus missing cookie hardening. The remarks about methodOverride, and about csurf coming after fileUpload, are separate concerns and are not part of this weakness.
+
+Vulnerability 21: Zip-slip: unauthenticated upload extracted with AdmZip.extractAllTo (adm-zip 0.4.7) with overwrite
+Severity: high
+Locations:
+- routes/index.js:267-270
+- routes/index.js:260-262
+- app.js:66
+- package.json:18
+
+POST /import (app.js:66) has no authentication middleware. The handler in routes/index.js takes the uploaded req.files.importFile and runs file-type on it, which checks magic bytes only. If the result is a zip, it calls AdmZip(importFile.data).extractAllTo('/tmp/extracted_files', true). package.json pins adm-zip at 0.4.7. That version does not check that entry names stay inside the target directory; this is the Zip Slip bug, fixed in 0.4.11. The attacker controls the entry names, so an entry such as ../../app/routes/index.js resolves outside /tmp/extracted_files. The overwrite=true flag lets it replace existing files. An anonymous attacker can therefore write or overwrite any file the application user can write, such as application code, templates or authorized_keys, which can lead to remote code execution. The handler also sets no limit on archive size, entry count or uncompressed size, so a zip bomb is possible. The extraction directory is fixed and shared by all requests.
+
+Vulnerability 22: Session fixation: session ID not regenerated on login (global loggedIn flag)
+Severity: medium
+Locations:
+- /routes/index.js:67-78
+- /routes/index.js:50-65
+- /routes/index.js:128-141
+- /app.js:43-47
+
+On successful login, `adminLoginSuccess` (called from `loginHandler`) only sets `session.loggedIn = 1`. It never calls `req.session.regenerate()`, so the session ID that existed before authentication stays valid afterwards. `app.js` configures express-session with defaults (`saveUninitialized` defaults to true), so any anonymous visitor gets a valid `connect.sid` session. An attacker can obtain such a session and plant its cookie in a victim's browser. Planting needs a cookie-injection primitive, such as a sibling subdomain, an HTTP MITM, or XSS. When the victim then logs in, the attacker's known session ID becomes authenticated, and the attacker can reach `/admin` and `/account_details`. The session also holds only the boolean `loggedIn` flag. It stores no user identity or role, so the session cannot be tied to a specific user. The `/logout` route is a GET, which csurf does not protect. It can be triggered cross-site, but that is a minor, secondary issue. The main weakness is the missing session ID regeneration at the authentication boundary. The preconditions lower the severity to medium.
+
+Vulnerability 23: Prototype pollution via _.merge of user-controlled chat message enables privilege escalation to admin delete
+Severity: high
+Locations:
+- routes/index.js:360-364
+- routes/index.js:372-375
+- routes/index.js:326-331
+
+The chat.add handler passes the attacker-controlled req.body.message to lodash `_.merge`. The app pins lodash 4.17.4 in package.json, and that version is vulnerable to prototype pollution through `__proto__` and `constructor.prototype` keys. app.js uses `bodyParser.json()`, and `JSON.parse` creates `__proto__` as an own key, so the payload reaches merge intact. The hardcoded `user`/`[REDACTED POTENTIAL SECRET]` account is enough to authenticate. That user can send `{"auth":{"name":"user","password":"[REDACTED POTENTIAL SECRET]"},"message":{"__proto__":{"canDelete":true}}}`. This sets `Object.prototype.canDelete = true` for the whole process. The `user` object returned by `findUser` has no own `canDelete`, so it inherits `true`. The `!user.canDelete` check in chat.delete then passes, and the regular user can delete any message, which is an admin-only action. The pollution also affects the whole process, so it can cause denial of service or enable other gadgets.
+
+Vulnerability 24: Hardcoded default admin credentials seeded into DB in plaintext
+Severity: high
+Locations:
+- /mongoose-db.js:52
+- /mongoose-db.js:47-58
+- /mongoose-db.js:12-15
+
+On startup, mongoose-db.js looks for a user named admin@snyk.io. If none exists, it creates one with the hardcoded password 'SuperSecretPassword'. The User schema stores the password as a plain String and the code never hashes it. The same credentials appear in the public README and exploit scripts. Anyone who reads the source can log in as admin on a default deployment. Anyone who gains read access to the database sees the password directly. Line 49 also logs the queried user documents, including the password field, to the console.
+
+Vulnerability 25: Server-side code injection via dust @if cond built from req.query.device (about_new)
+Severity: critical
+Locations:
+- /views/about_new.dust:4
+- /routes/index.js:311-319
+
+The unauthenticated GET /about_new route (app.js:67) passes `req.query.device` unchanged into the Dust render context (routes/index.js:311-319). views/about_new.dust:4 interpolates `{device}` inside the string used by the dustjs-helpers `@if cond="'{device}'=='Desktop'"`. dustjs-helpers evaluates that string with eval(). The project pins dustjs-linkedin 2.5.0 and dustjs-helpers 1.5.0, and the Snyk output in the repo lists npm:dustjs-linkedin:20160819 for this version. In that version Dust's default HTML escaping only escapes string values and returns non-string values, such as arrays, unchanged. Express 4.12.4 uses qs 2.4.2, so a client can send `?device[]=...` and get an array. A payload such as `?device[]=Desktop'-require('child_process').exec('...')-'` closes the string literal and runs attacker-chosen JavaScript in the Node process. That gives remote code execution with no authentication. The repo's exploits/dustjs-exploits.sh (dust4 and dust5) contains matching payloads. A plain string value does not work as a payload, because its quote gets escaped, so the array form is required. Nothing in the route validates or type-checks the parameter.
+
+Vulnerability 26: Reflected XSS in standalone xss-example.js server
+Severity: low
+Locations:
+- xss-example.js:6-8
+- xss-example.js:5-9
+- xss-example.js:11-13
+
+xss-example.js starts an Express server on port 3001. Its GET /xss handler reads req.query.name and interpolates it, unescaped, into an HTML string passed to res.send. Express serves that string as text/html. A request such as /xss?name=<script>alert(1)</script> executes attacker-controlled script in the victim's browser. The source is the query string, which the attacker controls. The sink is res.send of HTML, with no encoding or CSP. The file is a deliberate demo and nothing else references it, so it only runs if someone starts it manually (grep found no references outside docs and logs). Severity is therefore reduced, but the weakness is present and reachable once the script is running.
+
+Vulnerability 27: Unhandled null/error in findById crashes process (update) or hangs request (destroy)
+Severity: medium
+Locations:
+- routes/index.js:231-242
+- routes/index.js:203-214
+
+The /update/:id and /destroy/:id routes are registered in app.js (lines 65 and 63) with no authentication middleware. In exports.update (routes/index.js 231-242), the callback to Todo.findById ignores `err` and never checks whether `todo` is null. A POST to /update/<well-formed but nonexistent id> returns todo = null. A POST to /update/<malformed id> returns a CastError and an undefined todo. Either way, `todo.content = ...` throws a TypeError inside Mongoose's asynchronous callback. Express does not catch this, and the code has no process-level uncaughtException handler. The Node process can therefore terminate, so one unauthenticated request can cause a denial of service. In exports.destroy (203-214), the same missing null/error check causes a TypeError on `todo.remove`. The empty try/catch swallows it, so no response is ever sent and the request hangs. This second case only ties up the connection. It does not crash the process.
+
+Vulnerability 28: Hardcoded root/root database credentials in source (with synchronize:true and query logging)
+Severity: low
+Locations:
+- /typeorm-db.js:11-12
+- /typeorm-db.js:14-15
+- /typeorm-db.js:35-39
+
+The TypeORM MySQL connection in typeorm-db.js hardcodes the username "root" and the password "root" (lines 11-12). Anyone with read access to the repository or a deployed copy gets the database credentials. They are also for the most privileged DB account, and the weak password cannot be rotated without a code change. The same config sets synchronize:true, so TypeORM alters the schema at startup. It also sets logging:true, which writes queries and parameters to the logs. Every startup inserts the 'Simon' admin row without checking for an existing one, so duplicate privileged seed users accumulate. The host is localhost and the code looks like demo or seed code, so the impact depends on how it is deployed. The main weakness is the hardcoded credential.
+
+Vulnerability 29: Attacker-controlled req.body passed as res.render options in save_account_details (render-option injection / mass assignment)
+Severity: medium
+Locations:
+- /routes/index.js:104-120
+- /routes/index.js:106-114
+- /views/account.hbs:5-34
+
+save_account_details assigns the whole request body to `profile` and passes it unfiltered to `res.render('account.hbs', profile)`. Express merges that object into the render options, and the hbs engine reads engine options from it. Extra body keys such as `layout`, `settings` and `cache` are therefore honoured, not just the five profile fields the view uses. hbs builds the layout path from `options.layout` and `options.settings.views`. Express's merge order lets body keys override `settings`. A logged-in user can therefore choose which layout file is loaded, including a `../` path to a file outside the views directory, and can change engine behaviour. The check only looks at five fields (email, phone, firstname, lastname, country), and an attacker can satisfy it with valid values. Unknown keys are never removed. The weaker points in the description are real but secondary. Handlebars `{{ }}` output is HTML-escaped, so there is no direct XSS. The old handlebars and hbs versions are noted, but I could not inspect them because node_modules is not present. Non-string JSON values make validator throw an unhandled TypeError, which gives a 500. I did not verify the hbs layout-resolution behaviour or the Express merge order against the installed source. Both come from my knowledge of Express 4.12.4 and hbs 4.0.4. The route sits behind `isLoggedIn`, a session flag that is only set by the login handler, so exploitation needs an authenticated session.
+
+Vulnerability 30: Hardcoded secret token logged to console
+Severity: low
+Locations:
+- /app.js:94
+- /app.js:93
+
+A hardcoded token (SECRET_TOKEN_...) is committed in source at app.js line 93 and written to stdout with console.log at startup (line 94). Anyone with repository access or access to the logs can read the credential. The token is not used elsewhere in this file, so the practical impact is limited, but the pattern still exposes a secret in source control and in logs.
