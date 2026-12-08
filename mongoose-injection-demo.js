@@ -21,7 +21,7 @@ if (mongoCFUri) {
   mongoUri = process.env.MONGODB_URI;
 }
 
-mongoose.connect(mongoUri, { useNewUrlParser: true, useUnifiedTopology: true });
+mongoose.connect(mongoUri);
 
 const User = mongoose.model('User', new mongoose.Schema({
   username: String,
@@ -45,15 +45,14 @@ try {
 }
 
 // INSECURE: Directly passing user input to the query (vulnerable to NoSQL injection)
-User.find(credentials).exec((err, users) => {
-  if (err) {
-    console.error('Database error:', err);
-    process.exit(1);
-  }
+User.find(credentials).exec().then((users) => {
   if (users.length > 0) {
     console.log('Login successful! Users found:', users);
   } else {
     console.log('Login failed. No users found.');
   }
   mongoose.disconnect();
+}, (err) => {
+  console.error('Database error:', err);
+  process.exit(1);
 }); 
