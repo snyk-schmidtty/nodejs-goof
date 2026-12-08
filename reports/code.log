@@ -1,0 +1,110 @@
+
+Testing /Users/swschmidt/snyk_workspace/nodejs-goof ...
+
+Open Issues
+
+ ✗ [LOW] Sensitive Cookie in HTTPS Session Without 'Secure' Attribute
+   Finding ID: 427e25bf-9fc9-43c5-906e-36382c1356aa
+   Path: app.js, line 47
+   Info: Cookie misses the Secure attribute (it is false by default). Set it to true to protect the cookie from man-in-the-middle attacks.
+
+ ✗ [LOW] Improper Type Validation
+   Finding ID: 13d159b9-3939-429e-9c17-5ee226cec32d
+   Path: xss-example-fixed.js, line 7
+   Info: The type of this object, coming from query and the value of its replace property can be controlled by the user. An attacker may craft the properties of the object to crash the application or bypass its logic. Consider checking the type of the object.
+
+ ✗ [MEDIUM] Open Redirect
+   Finding ID: 54774b00-188f-4c4a-8d33-884a032ee640
+   Path: routes/index.js, line 74
+   Info: Unsanitized input from the HTTP request body flows into redirect, where it is used as input for request redirection. This may result in an Open Redirect vulnerability.
+
+ ✗ [MEDIUM] Open Redirect
+   Finding ID: f95b5941-fded-4324-a8ce-2d4ebab00485
+   Path: .github/ouroborosast/rules/custom/ouroborosast.express-open-redirect-user-controlled-url.js, line 5
+   Info: Unsanitized input from the HTTP request body flows into redirect, where it is used as input for request redirection. This may result in an Open Redirect vulnerability.
+
+ ✗ [MEDIUM] Allocation of Resources Without Limits or Throttling
+   Finding ID: 2a65ae1a-43c7-44b3-a301-b201df9f561c
+   Path: routes/index.js, line 165
+   Info: Expensive operation (a system command execution) is performed by an endpoint handler which does not use a rate-limiting mechanism. It may enable the attackers to perform Denial-of-service attacks. Consider using a rate-limiting middleware such as express-limit.
+
+ ✗ [MEDIUM] Allocation of Resources Without Limits or Throttling
+   Finding ID: 8e4ac7a8-d7f6-4c16-a1fc-d2b2055ccf86
+   Path: routes/index.js, line 254
+   Info: Expensive operation (a file system operation) is performed by an endpoint handler which does not use a rate-limiting mechanism. It may enable the attackers to perform Denial-of-service attacks. Consider using a rate-limiting middleware such as express-limit.
+
+ ✗ [MEDIUM] Use of Hardcoded Passwords
+   Finding ID: e31063a0-fba6-4c6f-a779-08cc94dfacbe
+   Path: mongoose-db.js, line 52
+   Info: Do not hardcode passwords in code. Found hardcoded password used in password.
+
+ ✗ [MEDIUM] Cleartext Transmission - HTTP Instead of HTTPS
+   Finding ID: 851e46e5-f31c-4e19-bcb3-68b5f9733b11
+   Path: app.js, line 98
+   Info: http.createServer uses HTTP which is an insecure protocol and should not be used in code due to cleartext transmission of information. Data in cleartext in a communication channel can be sniffed by unauthorized actors. Consider using the https module instead.
+
+ ✗ [MEDIUM] Information Exposure - X-Powered-By Header
+   Finding ID: 1b8cd463-b83a-4900-b73b-a5c2aaa588e1
+   Path: app.js, line 29
+   Info: Disable X-Powered-By header for your Express app (consider using Helmet middleware), because it exposes information about the used framework to potential attackers.
+
+ ✗ [HIGH] Cross-site Scripting (XSS)
+   Finding ID: 9bea2827-ef5b-44e6-886a-431f4276e89e
+   Path: routes/index.js, line 81
+   Info: Unsanitized input from an HTTP parameter flows into an unescaped template output expression, where it is used to render an HTML page returned to the user. This may result in a Cross-Site Scripting attack (XSS).
+
+ ✗ [HIGH] Cross-site Scripting (XSS)
+   Finding ID: e671ede3-6f7b-4261-b5b3-fcc3cda72531
+   Path: xss-example.js, line 8
+   Info: Unsanitized input from an HTTP parameter flows into send, where it is used to render an HTML page returned to the user. This may result in a Cross-Site Scripting attack (XSS).
+
+ ✗ [HIGH] Cross-site Scripting (XSS)
+   Finding ID: 358a0896-7f43-4172-a794-a4c127ac44a6
+   Path: xss-example-fixed.js, line 18
+   Info: Unsanitized input from an HTTP parameter flows into send, where it is used to render an HTML page returned to the user. This may result in a Cross-Site Scripting attack (XSS).
+
+ ✗ [HIGH] Hardcoded Non-Cryptographic Secret
+   Finding ID: 60427a5c-79d4-4306-b517-26751c3053e3
+   Path: app.js, line 44
+   Info: Avoid hardcoding values that are meant to be secret. Found a hardcoded string used in express-session.
+
+ ✗ [HIGH] Hardcoded Non-Cryptographic Secret
+   Finding ID: 1bf53741-717b-4b9b-b29e-fccf666d6585
+   Path: app.js, line 95
+   Info: Avoid hardcoding values that are meant to be secret. Found a hardcoded string used in here.
+
+ ✗ [HIGH] Cross-site Scripting (XSS)
+   Finding ID: 4e15d6e6-d8d9-40fe-bf6e-9c25a9a45e1b
+   Path: .github/ouroborosast/rules/overrides/javascript.express.security.audit.xss.direct-response-write.js, line 34
+   Info: Unsanitized input from an HTTP parameter flows into send, where it is used to render an HTML page returned to the user. This may result in a Cross-Site Scripting attack (XSS).
+
+ ✗ [HIGH] NoSQL Injection
+   Finding ID: 5f51307b-7d14-4b6a-9742-1dcb82ce98d5
+   Path: routes/index.js, line 52
+   Info: Unsanitized input from the HTTP request body flows into find, where it is used in an NoSQL query. This may result in an NoSQL Injection vulnerability.
+
+ ✗ [HIGH] NoSQL Injection
+   Finding ID: daba51f7-7acc-44d9-b8d3-38ed7c61c001
+   Path: .github/ouroborosast/rules/custom/ouroborosast.mongoose-nosql-operator-injection.js, line 8
+   Info: Unsanitized input from the HTTP request body flows into find, where it is used in an NoSQL query. This may result in an NoSQL Injection vulnerability.
+
+─────────────────────────────────────────────────────
+
+
+╭─────────────────────────────────────────────────────────────────────╮
+│ Test Summary                                                        │
+│                                                                     │
+│   Organization:      797-enterprises                                │
+│   Test type:         Static code analysis                           │
+│   Project path:      /Users/swschmidt/snyk_workspace/nodejs-goof    │
+│                                                                     │
+│   Total issues:   45                                                │
+│   Ignored issues: 28 [ 14 HIGH  6 MEDIUM  8 LOW ]                   │
+│   Open issues:    17 [ 8 HIGH  7 MEDIUM  2 LOW ]                    │
+╰─────────────────────────────────────────────────────────────────────╯
+    
+💡 Tip
+
+   To view ignored issues, use the --include-ignores option.
+                                                            
+
