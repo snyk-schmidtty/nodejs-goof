@@ -44,3 +44,30 @@ exports.constantQuery = function (req, res) {
   // ok: ouroborosast.mongoose-nosql-operator-injection
   User.find({ role: 'admin' }, function (err, users) { res.send(users); });
 };
+
+exports.sequelizeLookup = function (req, res) {
+  // ok: ouroborosast.mongoose-nosql-operator-injection
+  db.User.find({ where: { login: req.body.login } }).then((user) => { res.json(user); });
+};
+
+exports.sequelizeFindOne = function (req, res) {
+  // ok: ouroborosast.mongoose-nosql-operator-injection
+  db.Product.findOne({ attributes: ['id', 'name'], where: { id: req.query.id }, raw: true }).then((p) => { res.json(p); });
+};
+
+exports.sequelizeOptionsVariable = function (req, res) {
+  const options = { where: { id: req.body.id } };
+  // ok: ouroborosast.mongoose-nosql-operator-injection
+  db.Product.count(options).then((n) => { res.json(n); });
+};
+
+exports.mongoFilterVariable = function (req, res) {
+  const filter = { owner: req.body.owner };
+  // ruleid: ouroborosast.mongoose-nosql-operator-injection
+  User.countDocuments(filter).then((n) => { res.json(n); });
+};
+
+exports.mongoUpdate = function (req, res) {
+  // ruleid: ouroborosast.mongoose-nosql-operator-injection
+  db.collection('users').updateOne({ _id: req.body.id }, { $set: { seen: true } }).then(() => res.send('ok'));
+};
