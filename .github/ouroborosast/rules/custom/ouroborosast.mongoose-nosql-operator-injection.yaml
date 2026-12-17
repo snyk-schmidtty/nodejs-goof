@@ -94,6 +94,15 @@ rules:
     - pattern-not: '$MODEL.find(async ($ARGS) => $BODY, ...)
 
         '
+    # Sequelize and TypeORM share these method names but wrap the filter in `where`.
+    - pattern-not: '$MODEL.$METHOD({..., where: $WHERE, ...}, ...)
+
+        '
+    - pattern-not-inside: '$Q = {..., where: $WHERE, ...};
+
+        ...
+
+        '
     - focus-metavariable: $Q
   metadata:
     cwe:
