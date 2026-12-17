@@ -34,7 +34,7 @@ jobs:
         # goof is vulnerable on purpose, so the gate always fails. Report instead of blocking;
         # delete this line to make the gate a required check.
         continue-on-error: true
-        uses: 797-Enterprises/ouroborosast@67431c242b09f96a05f73841f2e0c18568072f3c # codeql-engine
+        uses: 797-Enterprises/ouroborosast@52bfda8c7995c328f01197457d5882034ca53747 # codeql-engine
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
@@ -65,7 +65,7 @@ jobs:
         if: >-
           always() && steps.gate.outputs.sarif != '' &&
           (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        uses: 797-Enterprises/ouroborosast@67431c242b09f96a05f73841f2e0c18568072f3c # codeql-engine
+        uses: 797-Enterprises/ouroborosast@52bfda8c7995c328f01197457d5882034ca53747 # codeql-engine
         with:
           mode: dismiss-alerts
           target: .
@@ -85,7 +85,7 @@ jobs:
         if: >-
           always() && steps.gate.outputs.sarif-codeql != '' &&
           (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        uses: 797-Enterprises/ouroborosast@67431c242b09f96a05f73841f2e0c18568072f3c # codeql-engine
+        uses: 797-Enterprises/ouroborosast@52bfda8c7995c328f01197457d5882034ca53747 # codeql-engine
         with:
           mode: dismiss-alerts
           target: .
