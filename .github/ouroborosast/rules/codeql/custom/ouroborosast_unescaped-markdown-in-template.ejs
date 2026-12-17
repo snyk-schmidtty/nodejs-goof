@@ -1,0 +1,10 @@
+<%# ruleid: ouroborosast/unescaped-markdown-in-template %>
+<div class="item"><%- marked(new String(todo.content)) %></div>
+<%# ruleid: ouroborosast/unescaped-markdown-in-template %>
+<p><%- marked(comment.body) %></p>
+<%# ok: ouroborosast/unescaped-markdown-in-template %>
+<div class="item"><%= marked(todo.content) %></div>
+<%# ok: ouroborosast/unescaped-markdown-in-template %>
+<div class="item"><%- sanitize(marked(todo.content)) %></div>
+<%# ok: ouroborosast/unescaped-markdown-in-template %>
+<h1><%= title %></h1>
