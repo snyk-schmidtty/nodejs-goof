@@ -34,7 +34,7 @@ jobs:
         # goof is vulnerable on purpose, so the gate always fails. Report instead of blocking;
         # delete this line to make the gate a required check.
         continue-on-error: true
-        uses: 797-Enterprises/ouroborosast@52bfda8c7995c328f01197457d5882034ca53747 # codeql-engine
+        uses: 797-Enterprises/ouroborosast@cc6996ac4687f9d561afa23779fba175619cc36c # main
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
@@ -54,7 +54,7 @@ jobs:
         if: >-
           always() && steps.gate.outputs.sarif != '' &&
           (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: ${{ steps.gate.outputs.sarif }}
           category: ouroborosast-opengrep
@@ -65,7 +65,7 @@ jobs:
         if: >-
           always() && steps.gate.outputs.sarif != '' &&
           (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        uses: 797-Enterprises/ouroborosast@52bfda8c7995c328f01197457d5882034ca53747 # codeql-engine
+        uses: 797-Enterprises/ouroborosast@cc6996ac4687f9d561afa23779fba175619cc36c # main
         with:
           mode: dismiss-alerts
           target: .
@@ -76,7 +76,7 @@ jobs:
         if: >-
           always() && steps.gate.outputs.sarif-codeql != '' &&
           (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: ${{ steps.gate.outputs.sarif-codeql }}
           category: ouroborosast-codeql
@@ -85,7 +85,7 @@ jobs:
         if: >-
           always() && steps.gate.outputs.sarif-codeql != '' &&
           (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        uses: 797-Enterprises/ouroborosast@52bfda8c7995c328f01197457d5882034ca53747 # codeql-engine
+        uses: 797-Enterprises/ouroborosast@cc6996ac4687f9d561afa23779fba175619cc36c # main
         with:
           mode: dismiss-alerts
           target: .
