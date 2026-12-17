@@ -66,7 +66,7 @@ jobs:
 
       - name: Run OuroborosAST
         id: harness
-        uses: 797-Enterprises/ouroborosast@52bfda8c7995c328f01197457d5882034ca53747 # codeql-engine
+        uses: 797-Enterprises/ouroborosast@cc6996ac4687f9d561afa23779fba175619cc36c # main
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
