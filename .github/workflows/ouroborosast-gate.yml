@@ -1,7 +1,7 @@
 name: OuroborosAST gate
 
-# Deterministic and model-free: the tuned and custom OpenGrep rules in .github/ouroborosast,
-# plus Snyk Code and Snyk Open Source when SNYK_TOKEN is available, with the approved
+# Deterministic and model-free: the tuned and custom OpenGrep rules and CodeQL queries in
+# .github/ouroborosast, plus Snyk Code and Snyk Open Source when SNYK_TOKEN is available, with the approved
 # suppression ledger applied and OPA deciding pass or fail.
 on:
   push:
@@ -20,10 +20,10 @@ concurrency:
 jobs:
   gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60 # CodeQL builds a database and runs its full security suite
     permissions:
       contents: read
-      security-events: write # upload the OpenGrep SARIF to code scanning
+      security-events: write # upload the OpenGrep and CodeQL SARIF to code scanning
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,7 +34,7 @@ jobs:
         # goof is vulnerable on purpose, so the gate always fails. Report instead of blocking;
         # delete this line to make the gate a required check.
         continue-on-error: true
-        uses: 797-Enterprises/ouroborosast@73299603c688bdc2f0a168374432c42821dcd9d5 # main
+        uses: 797-Enterprises/ouroborosast@67431c242b09f96a05f73841f2e0c18568072f3c # codeql-engine
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
@@ -42,11 +42,14 @@ jobs:
           target: .
           config: .github/ouroborosast/config.toml
           rules-dir: .github/ouroborosast/rules
-          # Fork PRs get no secrets: fall back to OpenGrep only rather than failing on auth.
-          scanners: ${{ secrets.SNYK_TOKEN != '' && 'snyk-code snyk-sca' || '' }}
+          # Fork PRs get no secrets: fall back to OpenGrep and CodeQL rather than failing on auth.
+          scanners: ${{ secrets.SNYK_TOKEN != '' && 'codeql snyk-code snyk-sca' || 'codeql' }}
+          # GitHub's CodeQL terms: free in CI for open-source code hosted on GitHub.com, which this is.
+          codeql-license: open-source
+          codeql-language: javascript
 
       # Snyk Code and Snyk Open Source already reach code scanning through the Snyk
-      # workflows; only the OpenGrep results are new, so only they are uploaded.
+      # workflows; only the OpenGrep and CodeQL results are new, so only they are uploaded.
       - name: Upload OpenGrep SARIF to code scanning
         if: >-
           always() && steps.gate.outputs.sarif != '' &&
@@ -62,12 +65,32 @@ jobs:
         if: >-
           always() && steps.gate.outputs.sarif != '' &&
           (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        uses: 797-Enterprises/ouroborosast@73299603c688bdc2f0a168374432c42821dcd9d5 # main
+        uses: 797-Enterprises/ouroborosast@67431c242b09f96a05f73841f2e0c18568072f3c # codeql-engine
         with:
           mode: dismiss-alerts
           target: .
           sarif: ${{ steps.gate.outputs.sarif }}
           sarif-category: ouroborosast-opengrep
+
+      - name: Upload CodeQL SARIF to code scanning
+        if: >-
+          always() && steps.gate.outputs.sarif-codeql != '' &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: ${{ steps.gate.outputs.sarif-codeql }}
+          category: ouroborosast-codeql
+
+      - name: Reconcile CodeQL alerts with the ledger
+        if: >-
+          always() && steps.gate.outputs.sarif-codeql != '' &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: 797-Enterprises/ouroborosast@67431c242b09f96a05f73841f2e0c18568072f3c # codeql-engine
+        with:
+          mode: dismiss-alerts
+          target: .
+          sarif: ${{ steps.gate.outputs.sarif-codeql }}
+          sarif-category: ouroborosast-codeql
 
       - name: Upload gate results
         if: always() && steps.gate.outputs.out-dir != ''
@@ -86,5 +109,5 @@ jobs:
             echo "### OuroborosAST gate: ${VERDICT}"
             echo
             echo "Report-only in this repository (continue-on-error). Decisions and SARIF are in the"
-            echo "\`ouroborosast-gate\` artifact; OpenGrep alerts are under code scanning, category \`ouroborosast-opengrep\`."
+            echo "\`ouroborosast-gate\` artifact; alerts are under code scanning, categories \`ouroborosast-opengrep\` and \`ouroborosast-codeql\`."
           } >> "${GITHUB_STEP_SUMMARY}"
