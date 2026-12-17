@@ -34,6 +34,14 @@ closed:
     is the root cause. The upstream tes'
   closed_at: '2026-12-03'
   expires_at: '2027-02-01'
+- target: tune:javascript.express.security.audit.xss.ejs.template-explicit-unescape
+  digest: 93132aecc6b53e32
+  reason: 'proposer: not tunable - The only thing separating the false positive (`<%- body %>` in views/layout.ejs)
+    from a real finding is the file''s role as a layout, where `body` holds already-rendered child view
+    HTML. A regex rule sees only the text of the tag, so it cannot verify that role. Excluding `<%- body
+    %>` by variable nam'
+  closed_at: '2026-12-17'
+  expires_at: '2027-02-15'
 - target: tune:javascript.express.security.injection.tainted-sql-string
   digest: 9a4d6b5bdf35a381
   reason: 'proposer: not tunable - The only way to remove this false positive is to add a sanitizer for
